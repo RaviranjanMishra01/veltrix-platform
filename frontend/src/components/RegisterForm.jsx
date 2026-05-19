@@ -76,7 +76,13 @@ function Register() {
         </div>
 
         <button type="submit">Register</button>
-      </form>
+
+        <p className="login-link-text">
+          Already have an account?
+          <a href="/login" className="login-link">
+            Login
+          </a>
+        </p>      </form>
     </div>
   );
 }

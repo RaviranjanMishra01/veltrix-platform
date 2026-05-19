@@ -1,0 +1,25 @@
+:root {
+    --max-width: 1400px;
+    --primary-color: #4A90E2;
+    --secondary-color: #F5F5F5;
+    --text-color: #333;
+    --font-mid-size: 1rem;
+    --font-midLarge-size: 1.5rem;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+a{
+    text-decoration: none;
+}
