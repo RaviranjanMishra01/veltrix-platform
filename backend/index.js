@@ -21,7 +21,7 @@ app.use(
   cors({
     origin: [
       "http://localhost:5173",
-      "https://veltrix-platform.onrender.com",
+      "https://veltrix-platform-pearl.vercel.app",
     ],
     credentials: true,
   })
