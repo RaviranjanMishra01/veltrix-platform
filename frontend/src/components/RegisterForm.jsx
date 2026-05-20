@@ -23,9 +23,7 @@ function Register() {
 
     try {
       const res = await registerUser(formData);
-
       console.log(res);
-
       alert("User Registered Successfully");
     } catch (err) {
       console.log(err.response?.data || err.message);
@@ -38,7 +36,7 @@ function Register() {
     <div className="Register-form">
       <h2>Register</h2>
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} method="POST">
         <div>
           <label>Name:</label>
 

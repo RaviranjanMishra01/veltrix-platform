@@ -1,35 +1,65 @@
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { loginUser } from "../APIS/authApi";
+import { useAuth } from "../context/AuthContext";
 import "./LoginForm.css";
 
 function LoginForm() {
+  const navigate = useNavigate();
+
+  // Context Login Function
+  const { login } = useAuth();
+
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
-  // Handle Input Change
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
+
+    setError("");
   };
 
-  // Handle Submit
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
 
-    console.log(formData);
-
-    alert("Login Successful");
+    try {
+      const response = await loginUser(formData);
+      console.log("Login Success:", response);
+      console.log("response.data:", response.data);
+      console.log("response.data.data:", response.data?.data);
+      login(response.data);
+      navigate("/");
+    } catch (err) {
+      console.error("Login Error:", err);
+      setError(
+        err.response?.data?.message || "Login failed. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="login-form">
       <h2>Login</h2>
 
+      {error && (
+        <div className="error-message" style={{ color: "red" }}>
+          {error}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit}>
-        {/* Email */}
         <div>
           <label>Email:</label>
 
@@ -43,7 +73,6 @@ function LoginForm() {
           />
         </div>
 
-        {/* Password */}
         <div>
           <label>Password:</label>
 
@@ -57,15 +86,15 @@ function LoginForm() {
           />
         </div>
 
-        {/* Button */}
-        <button type="submit">Login</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
 
-        {/* Register Link */}
         <p className="register-link-text">
           Don't have an account?
-          <a href="/register" className="register-link">
+          <Link to="/register" className="register-link">
             Register
-          </a>
+          </Link>
         </p>
       </form>
     </div>
