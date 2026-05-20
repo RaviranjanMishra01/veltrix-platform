@@ -2,31 +2,39 @@
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 // Internal imports
 import db_connect from "./src/config/db.js";
 import authRoutes from "./src/routes/auth.routes.js";
+import dashboardRoutes from "./src/routes/dashboard.routes.js"
+import productList from "./src/controllers/productListed.controller.js";
 
 const app = express();
 
 // Middlewares
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-app.use(cors({
-  origin: [
-    "http://localhost:5173",
-    "https://veltrix-platform.onrender.com"
-  ],
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173",
+      "https://veltrix-platform.onrender.com",
+    ],
+    credentials: true,
+  })
+);
 
 // Routes
 app.get("/", (req, res) => {
   res.json({ message: "API running" });
 });
 
+app.use("/api/allProducts", productList)
 app.use("/api/auth", authRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 // DB connect
 db_connect();
