@@ -32,7 +32,7 @@ app.get("/", (req, res) => {
   res.json({ message: "API running" });
 });
 
-app.use("/api/allProducts", productList)
+app.get("/api/allProducts", productList)
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
