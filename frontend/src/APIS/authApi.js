@@ -5,7 +5,7 @@ import axios from "axios";
 */
 
 const API = axios.create({
-    baseURL: "https://veltrix-platform-x8uh.onrender.com",
+    baseURL: "http://localhost:8000",
     withCredentials: true,
 });
 
@@ -104,11 +104,81 @@ export const AllProducts = async () =>{
     return res.data;
 }
 
-export const UserPrivateProducts = async () =>{
-    const res = await API.get(
-        "/api/dashboard/products-count"
-    );
-    return res;
-}
+export const getProductDetail = async (productId) => {
+    const { data } = await API.get(`/api/products/${productId}`);
+    return data;
+};
+
+export const getUserPrivateProducts = async () => {
+    const { data } = await API.get("/api/dashboard/products");
+
+    return data;
+};
+
+// Update user profile
+export const updateUserProfile = async (profileData) => {
+    const { data } = await API.put("/api/dashboard/profile", profileData);
+    return data;
+};
+
+// Delete a product listing
+export const deleteProduct = async (productId) => {
+    const { data } = await API.delete(`/api/dashboard/products/${productId}`);
+    return data;
+};
+
+// Get wishlist items
+export const getWishlist = async () => {
+    const { data } = await API.get("/api/dashboard/wishlist");
+    return data;
+};
+
+// Add product to wishlist
+export const addToWishlist = async (productId) => {
+    const { data } = await API.post("/api/dashboard/wishlist", { productId });
+    return data;
+};
+
+// Remove product from wishlist
+export const removeFromWishlist = async (productId) => {
+    const { data } = await API.delete(`/api/dashboard/wishlist/${productId}`);
+    return data;
+};
+
+// Fetch buyer purchased orders
+export const getUserPurchases = async () => {
+    const { data } = await API.get("/api/dashboard/purchases");
+    return data;
+};
+
+// Fetch seller store sales
+export const getUserSales = async () => {
+    const { data } = await API.get("/api/dashboard/sales");
+    return data;
+};
+
+// Buy a product (Simulate database order creation with custom shipping address)
+export const purchaseProduct = async (productId, shippingAddress) => {
+    const { data } = await API.post("/api/dashboard/purchase", { productId, shippingAddress });
+    return data;
+};
+
+// Accept an order (Seller)
+export const acceptOrder = async (orderId) => {
+    const { data } = await API.put(`/api/dashboard/orders/${orderId}/accept`);
+    return data;
+};
+
+// Ship an order (Seller)
+export const shipOrder = async (orderId) => {
+    const { data } = await API.put(`/api/dashboard/orders/${orderId}/ship`);
+    return data;
+};
+
+// Confirm order received (Buyer)
+export const receiveOrder = async (orderId) => {
+    const { data } = await API.put(`/api/dashboard/orders/${orderId}/receive`);
+    return data;
+};
 
 export default API;

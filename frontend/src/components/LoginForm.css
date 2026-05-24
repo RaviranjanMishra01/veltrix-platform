@@ -1,101 +1,156 @@
-/* Main Container */
-.login-form {
-  width: 400px;
-  margin: 60px auto;
-  padding: 35px;
-  background: #ffffff;
-  border-radius: 15px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-  font-family: Arial, sans-serif;
+.login-page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: var(--bg);
 }
 
-/* Heading */
-.login-form h2 {
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 40px;
+  border: 1px solid var(--soft);
+  box-shadow: 0 12px 40px rgba(26, 26, 24, 0.03);
+}
+
+.login-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 700;
   text-align: center;
-  margin-bottom: 25px;
-  color: #333;
-  font-size: 28px;
+  color: var(--ink);
+  margin-bottom: 6px;
 }
 
-/* Form Group */
-.login-form form div {
+.login-subtitle {
+  font-size: 0.95rem;
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 30px;
+}
+
+.login-error-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff0f2;
+  border: 1px solid #ffccd5;
+  color: #d9383a;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 20px;
+  animation: fadeUp 0.3s ease both;
+}
+
+.login-form {
   display: flex;
   flex-direction: column;
-  margin-bottom: 18px;
 }
 
-/* Labels */
-.login-form label {
-  margin-bottom: 8px;
-  font-size: 15px;
+.form-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.margin-top-15 {
+  margin-top: 18px;
+}
+
+.form-input-group label {
+  font-size: 0.85rem;
   font-weight: 600;
-  color: #444;
+  color: var(--ink);
 }
 
-/* Inputs */
-.login-form input {
-  padding: 12px;
-  border: 1px solid #ccc;
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.forgot-pass-link {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--accent-dark);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.forgot-pass-link:hover {
+  color: var(--ink);
+}
+
+.form-input-group input {
+  padding: 12px 14px;
+  border: 1px solid var(--soft);
   border-radius: 8px;
-  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  background: var(--bg);
+  color: var(--ink);
   outline: none;
-  transition: 0.3s;
+  transition: all 0.25s ease;
 }
 
-/* Input Focus */
-.login-form input:focus {
-  border-color: #4facfe;
-  box-shadow: 0 0 6px rgba(79, 172, 254, 0.4);
+.form-input-group input:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.15);
 }
 
-/* Button */
-.login-form button {
+.login-submit-btn {
   width: 100%;
-  padding: 13px;
+  padding: 14px;
+  margin-top: 24px;
   border: none;
   border-radius: 8px;
-  background: #4facfe;
+  background: var(--ink);
   color: white;
-  font-size: 16px;
-  font-weight: bold;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: all 0.2s ease;
 }
 
-/* Hover */
-.login-form button:hover {
-  background: #0077ff;
+.login-submit-btn:hover {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(156, 125, 72, 0.2);
 }
 
-/* Register Link Text */
+.login-submit-btn:active {
+  transform: scale(0.98);
+}
+
+.login-submit-btn:disabled {
+  background: var(--muted);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 .register-link-text {
   text-align: center;
-  margin-top: 18px;
-  font-size: 15px;
-  color: #555;
+  margin-top: 20px;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
-/* Register Link */
 .register-link {
   margin-left: 6px;
   text-decoration: none;
-  color: #4facfe;
-  font-weight: bold;
+  color: var(--accent-dark);
+  font-weight: 600;
+  transition: color 0.2s ease;
 }
 
-/* Hover */
 .register-link:hover {
-  color: #0077ff;
-}
-
-/* Responsive */
-@media (max-width: 480px) {
-  .login-form {
-    width: 90%;
-    padding: 25px;
-  }
-
-  .login-form h2 {
-    font-size: 24px;
-  }
+  color: var(--ink);
 }

@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from "react";
 
 import { getCurrentUser, logoutUser } from "../APIS/authApi";
@@ -39,6 +40,13 @@ export const AuthProvider = ({ children }) => {
   };
 
   /*
+    Update User Profile Info dynamically
+  */
+  const updateUser = (userData) => {
+    setUser(userData);
+  };
+
+  /*
     Logout
   */
 
@@ -59,6 +67,7 @@ export const AuthProvider = ({ children }) => {
         loading,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}
