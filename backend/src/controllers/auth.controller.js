@@ -43,7 +43,7 @@ export const login = async (req, res) => {
         _id: user._id,
         name: user.name,
         email: user.email,
-        profilePic: user.profilePic,
+        avatar: user.avatar,
       },
     });
   } catch (err) {
