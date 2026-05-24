@@ -1,6 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
-import "./AuthPage.css";
+import { useNavigate, useLocation } from "react-router-dom";
+import { loginUser, registerUser } from "../APIS/authApi";
+import { useAuth } from "../context/AuthContext";
+import "./Authpage.css";
 
 /* ============================================
    SVG ICONS
@@ -220,6 +223,8 @@ const AuthPanel = ({ isLogin }) => {
    LOGIN FORM
    ============================================ */
 const LoginForm = ({ onToggle }) => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -264,15 +269,16 @@ const LoginForm = ({ onToggle }) => {
     }
     setLoading(true);
     try {
-      /* 🔌 Replace with: await loginUser(formData); */
-      await new Promise((r) => setTimeout(r, 1500));
+      const response = await loginUser(formData);
       if (rememberMe)
         localStorage.setItem("marketplace_remembered_email", formData.email);
       else localStorage.removeItem("marketplace_remembered_email");
+      
+      login(response.data);
       setSuccess("Welcome back! Redirecting...");
       setTimeout(() => {
-        window.location.href = "/dashboard";
-      }, 1600);
+        navigate("/dashboard");
+      }, 1500);
     } catch (err) {
       setError(
         err?.response?.data?.message ||
@@ -425,8 +431,8 @@ const RegisterForm = ({ onToggle }) => {
 
     setLoading(true);
     try {
-      /* 🔌 Replace with: await registerUser({ firstName, lastName, email, password }); */
-      await new Promise((r) => setTimeout(r, 1500));
+      const name = `${firstName} ${lastName}`.trim();
+      await registerUser({ name, email, password });
       setSuccess("Account created! Switching to login...");
       setTimeout(() => {
         onToggle();
@@ -578,8 +584,21 @@ const RegisterForm = ({ onToggle }) => {
    ROOT PAGE EXPORT
    ============================================ */
 export default function AuthPage() {
-  const [isLogin, setIsLogin] = useState(true);
-  const toggle = () => setIsLogin((prev) => !prev);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isLogin, setIsLogin] = useState(location.pathname !== "/register");
+
+  useEffect(() => {
+    setIsLogin(location.pathname !== "/register");
+  }, [location.pathname]);
+
+  const toggle = () => {
+    if (isLogin) {
+      navigate("/register");
+    } else {
+      navigate("/login");
+    }
+  };
 
   return (
     <div className="auth-page-wrapper">

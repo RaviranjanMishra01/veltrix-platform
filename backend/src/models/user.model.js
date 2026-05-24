@@ -1,9 +1,19 @@
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({
-  name: String,
-  email: { type: String, unique: true },
-  password: String,
+  name: { type: String, required: true },
+  email: { type: String, unique: true, required: true },
+  phone: { type: String, required: true },
+  password: { type: String, required: true },
+  avatar: { type: String, default: "" },
+  city: { type: String, required: true },
+  state: { type: String, required: true },
+  businessName: { type: String, required: true },
+  shippingAddress: { type: String, required: true },
+  zipCode: { type: String, required: true },
+  country: { type: String, required: true },
+  currency: { type: String, required: true, default: "INR (₹)" },
+  isVerified: { type: Boolean, default: false }
 }, { timestamps: true });
 
 export default mongoose.model("User", userSchema);

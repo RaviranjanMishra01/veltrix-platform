@@ -6,8 +6,6 @@ import "./LoginForm.css";
 
 function LoginForm() {
   const navigate = useNavigate();
-
-  // Context Login Function
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -35,8 +33,6 @@ function LoginForm() {
     try {
       const response = await loginUser(formData);
       console.log("Login Success:", response);
-      console.log("response.data:", response.data);
-      console.log("response.data.data:", response.data?.data);
       login(response.data);
       navigate("/");
     } catch (err) {
@@ -50,53 +46,61 @@ function LoginForm() {
   };
 
   return (
-    <div className="login-form">
-      <h2>Login</h2>
+    <div className="login-page-wrapper">
+      <div className="login-card">
+        <h2 className="login-title">Welcome Back</h2>
+        <p className="login-subtitle">Sign in to your Veltrix account</p>
 
-      {error && (
-        <div className="error-message" style={{ color: "red" }}>
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="login-error-alert">
+            <span>⚠️</span> {error}
+          </div>
+        )}
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Email:</label>
+        <form onSubmit={handleSubmit} className="login-form">
+          <div className="form-input-group">
+            <label htmlFor="l_email">Email Address</label>
+            <input
+              id="l_email"
+              type="email"
+              name="email"
+              placeholder="Enter email address"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Enter email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
+          <div className="form-input-group margin-top-15">
+            <div className="label-row">
+              <label htmlFor="l_password">Password</label>
+              <Link to="/forgot-password" className="forgot-pass-link">
+                Forgot Password?
+              </Link>
+            </div>
+            <input
+              id="l_password"
+              type="password"
+              name="password"
+              placeholder="Enter password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <div>
-          <label>Password:</label>
+          <button type="submit" className="login-submit-btn" disabled={loading}>
+            {loading ? "Signing In..." : "Sign In"}
+          </button>
 
-          <input
-            type="password"
-            name="password"
-            placeholder="Enter password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Logging in..." : "Login"}
-        </button>
-
-        <p className="register-link-text">
-          Don't have an account?
-          <Link to="/register" className="register-link">
-            Register
-          </Link>
-        </p>
-      </form>
+          <p className="register-link-text">
+            Don't have an account?
+            <Link to="/register" className="register-link">
+              Register
+            </Link>
+          </p>
+        </form>
+      </div>
     </div>
   );
 }

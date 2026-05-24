@@ -1,25 +1,27 @@
 .upload-card {
   width: 100%;
-  max-width: 500px;
-  margin: 50px auto;
-  background: #ffffff;
+  background: var(--card-bg);
   padding: 30px;
-  border-radius: 14px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius);
+  border: 1px solid var(--soft);
+  box-shadow: 0 10px 30px rgba(26, 26, 24, 0.04);
 }
 
 .upload-card h3 {
-  text-align: center;
-  margin-bottom: 25px;
-  color: #222;
-  font-size: 28px;
+  font-family: 'Playfair Display', serif;
+  text-align: left;
+  margin-bottom: 20px;
+  color: var(--ink);
+  font-size: 1.5rem;
   font-weight: 700;
+  border-bottom: 1px solid var(--soft);
+  padding-bottom: 12px;
 }
 
 .upload-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .form-group {
@@ -28,64 +30,267 @@
 }
 
 .form-group label {
-  margin-bottom: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #444;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .form-group input,
 .form-group textarea {
   width: 100%;
   padding: 12px 14px;
-  border: 1px solid #dcdcdc;
-  border-radius: 10px;
+  border: 1px solid var(--soft);
+  border-radius: 8px;
   outline: none;
-  font-size: 15px;
-  transition: all 0.3s ease;
-  background: #fafafa;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  transition: all 0.25s ease;
+  background: var(--bg);
+  color: var(--ink);
 }
 
 .form-group textarea {
-  min-height: 120px;
+  min-height: 100px;
   resize: vertical;
 }
 
 .form-group input:focus,
 .form-group textarea:focus {
-  border-color: #4f46e5;
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+  border-color: var(--accent);
+  background: var(--card-bg);
+  box-shadow: 0 0 0 4px rgba(200, 169, 110, 0.15);
 }
 
-button {
+.upload-form button {
   padding: 14px;
   border: none;
-  border-radius: 10px;
-  background: #4f46e5;
-  color: white;
-  font-size: 16px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: 0.3s ease;
+  transition: all 0.2s ease;
+  margin-top: 8px;
 }
 
-button:hover {
-  background: #4338ca;
-  transform: translateY(-2px);
+.upload-form button:hover:not(:disabled) {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(156, 125, 72, 0.2);
 }
 
-button:active {
+.upload-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.upload-form button:active:not(:disabled) {
   transform: scale(0.98);
 }
 
-@media (max-width: 600px) {
-  .upload-card {
-    margin: 20px;
-    padding: 20px;
-  }
+.form-row-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
 
-  .upload-card h3 {
-    font-size: 24px;
+@media (max-width: 600px) {
+  .form-row-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
+}
+
+.upload-select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--soft);
+  border-radius: 8px;
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  background: var(--bg);
+  color: var(--ink);
+  transition: all 0.25s ease;
+  cursor: pointer;
+}
+
+.upload-select:focus {
+  border-color: var(--accent);
+  background: var(--card-bg);
+  box-shadow: 0 0 0 4px rgba(200, 169, 110, 0.15);
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-top: 26px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.checkbox-label span {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+/* Image Upload controls */
+.image-upload-group {
+  background: var(--bg);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px dashed var(--soft);
+  margin-bottom: 8px;
+}
+
+.file-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.file-input {
+  display: none !important;
+}
+
+.file-input-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 100px;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1.5px solid var(--soft);
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+
+.file-input-btn:hover {
+  border-color: var(--accent);
+  background: var(--card-bg);
+  box-shadow: 0 4px 10px rgba(200, 169, 110, 0.1);
+  transform: translateY(-1px);
+}
+
+.file-input-info {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Thumbnail Previews Grid */
+.image-previews-grid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  border-top: 1px solid var(--soft);
+  padding-top: 16px;
+}
+
+.preview-thumbnail-wrapper {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: relative;
+  position: relative;
+  border: 1.5px solid var(--soft);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+.preview-thumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.remove-preview-btn {
+  position: absolute !important;
+  top: -6px !important;
+  right: -6px !important;
+  width: 18px !important;
+  height: 18px !important;
+  background: #d9383a !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 50% !important;
+  font-size: 9px !important;
+  font-weight: bold !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: 0 2px 5px rgba(217, 56, 58, 0.3) !important;
+  transition: transform 0.2s ease !important;
+}
+
+.remove-preview-btn:hover {
+  transform: scale(1.1) !important;
+  background: #b91c1c !important;
+}
+
+/* Location auto-detect button */
+.detect-location-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--accent-dark);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.detect-location-btn:hover {
+  background: #fff;
+  border-color: var(--accent-dark);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(200, 169, 110, 0.1);
+}
+
+.detect-location-btn:active {
+  transform: scale(0.98);
+}
+
+.detect-location-btn:disabled {
+  border-color: var(--soft);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.location-detect-row {
+  margin-bottom: 12px;
 }

@@ -1,7 +1,7 @@
-import { useNavigate } from "react-router-dom"; // or your routing solution
+import { useNavigate } from "react-router-dom";
 import { forgotPassword } from "../APIS/authApi";
 import { useState } from "react";
-// import "./ComponentsCss/ForgotPassword.css";
+import "./ForgotPassword.css";
 
 function ForgotPassword() {
   const [userEmail, setUserEmail] = useState("");
@@ -82,10 +82,11 @@ function ForgotPassword() {
         <form onSubmit={handleSubmit} className="forgot-password-form">
           {/* Email Field */}
           <div className="form-group">
-            <span className="form-group-icon">✉</span>
+            <label htmlFor="fp_email">Email Address</label>
             <input
+              id="fp_email"
               type="email"
-              placeholder="Email Address"
+              placeholder="Enter your email address"
               value={userEmail}
               onChange={(e) => {
                 setUserEmail(e.target.value);
@@ -99,7 +100,7 @@ function ForgotPassword() {
           {/* Submit Button */}
           <button
             type="submit"
-            className={`reset-btn ${loading ? "loading" : ""}`}
+            className="reset-btn"
             disabled={loading}
           >
             {loading ? "Sending..." : "Reset Password"}
