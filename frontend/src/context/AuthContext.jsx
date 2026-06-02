@@ -21,7 +21,10 @@ export const AuthProvider = ({ children }) => {
 
         setUser(res.data);
       } catch (error) {
-        console.error("Error fetching user:", error);
+        // A 401 status is expected if the user is a guest (not logged in), so handle it silently
+        if (error.response?.status !== 401) {
+          console.error("Error fetching user:", error);
+        }
         setUser(null);
       } finally {
         setLoading(false);

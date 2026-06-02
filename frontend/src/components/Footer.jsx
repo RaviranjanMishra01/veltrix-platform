@@ -13,7 +13,7 @@ export default function Footer() {
             Veltrix
           </div>
           <p className="footer-bio-text">
-            Science-backed clean formulations curated for your hair, skin, sleep, and overall premium wellness.
+            A premium local classifieds marketplace to buy and sell mobiles, cars, bikes, electronics, furniture, books, and pets nearby.
           </p>
         </div>
 
@@ -21,9 +21,9 @@ export default function Footer() {
         <div className="footer-column links">
           <h4>Platform Directory</h4>
           <nav className="footer-nav">
-            <Link to="/">Home Shop</Link>
+            <Link to="/">Classifieds Ads Catalog</Link>
             <Link to="/about">About Us</Link>
-            <Link to="/contact">Contact Specialists</Link>
+            <Link to="/contact">Contact Support</Link>
           </nav>
         </div>
 
@@ -41,7 +41,7 @@ export default function Footer() {
       {/* Copyright row */}
       <div className="footer-bottom">
         <p className="copyright">
-          © {new Date().getFullYear()} Veltrix Platform Inc. All rights reserved. Premium Supplemental Catalog.
+          © {new Date().getFullYear()} Veltrix Platform Inc. All rights reserved. Local Classifieds Marketplace Platform.
         </p>
       </div>
     </footer>

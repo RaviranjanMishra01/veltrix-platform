@@ -1,11 +1,14 @@
 import React from "react";
 import { uploadProduct } from "../APIS/authApi";
+import { useToast } from "../context/ToastContext";
 import "./UploadProduct.css";
+import { CameraIcon, HourglassIcon, MapPinIcon } from "./SvgIcons";
 
 const CATEGORIES = ["Mobiles", "Cars", "Bikes", "Electronics", "Furniture", "Fashion", "Books", "Pets"];
 const CONDITIONS = ["New", "Like New", "Good", "Used", "Fair"];
 
 function UploadProductForm({ onProductUploaded }) {
+  const { addToast } = useToast();
   const [title, setTitle] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [price, setPrice] = React.useState("");
@@ -22,7 +25,7 @@ function UploadProductForm({ onProductUploaded }) {
 
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
+      addToast("Geolocation is not supported by your browser.", "error");
       return;
     }
 
@@ -42,18 +45,18 @@ function UploadProductForm({ onProductUploaded }) {
             setCity(cityVal);
             setState(stateVal);
           } else {
-            alert("Unable to retrieve location details.");
+            addToast("Unable to retrieve location details.", "error");
           }
         } catch (err) {
           console.error("Reverse geocoding error:", err);
-          alert("Failed to retrieve location details.");
+          addToast("Failed to retrieve location details.", "error");
         } finally {
           setDetecting(false);
         }
       },
       (error) => {
         console.error("Geolocation error:", error);
-        alert("Location access denied or unavailable.");
+        addToast("Location access denied or unavailable.", "error");
         setDetecting(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -63,10 +66,15 @@ function UploadProductForm({ onProductUploaded }) {
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
     
+    if (images.length + files.length > 4) {
+      addToast("You can only upload up to 4 images per product listing.", "error");
+      return;
+    }
+    
     files.forEach(file => {
       // Ensure file is an image
       if (!file.type.startsWith("image/")) {
-        alert("Please select only image files.");
+        addToast("Please select only image files.", "error");
         return;
       }
       
@@ -85,19 +93,49 @@ function UploadProductForm({ onProductUploaded }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!title || !description || !price || !category) {
-      return alert("Title, Description, Price, and Category are required");
+    if (!title || !title.trim()) {
+      addToast("Listing Title is required.", "error");
+      return;
+    }
+    if (title.trim().length < 3 || title.trim().length > 100) {
+      addToast("Title must be between 3 and 100 characters.", "error");
+      return;
+    }
+
+    if (!description || !description.trim()) {
+      addToast("Detailed Description is required.", "error");
+      return;
+    }
+    if (description.trim().length < 10 || description.trim().length > 2000) {
+      addToast("Description must be between 10 and 2000 characters.", "error");
+      return;
+    }
+
+    const parsedPrice = Number(price);
+    if (isNaN(parsedPrice) || parsedPrice < 0) {
+      addToast("Please enter a valid price greater than or equal to 0.", "error");
+      return;
+    }
+
+    if (!category) {
+      addToast("Please select a category.", "error");
+      return;
+    }
+
+    if (images.length > 4) {
+      addToast("You can only upload up to 4 images per product listing.", "error");
+      return;
     }
 
     const data = {
-      title,
-      description,
-      price: Number(price),
+      title: title.trim(),
+      description: description.trim(),
+      price: parsedPrice,
       category,
       condition,
-      brand,
-      city,
-      state,
+      brand: brand ? brand.trim() : "",
+      city: city ? city.trim() : "",
+      state: state ? state.trim() : "",
       isNegotiable,
       deliveryType,
       images
@@ -107,7 +145,7 @@ function UploadProductForm({ onProductUploaded }) {
       setLoading(true);
       const response = await uploadProduct(data);
 
-      alert(response.message || "Product listed successfully");
+      addToast(response.message || "Product listed successfully", "success");
 
       // Reset states
       setTitle("");
@@ -128,7 +166,7 @@ function UploadProductForm({ onProductUploaded }) {
       }
     } catch (err) {
       console.error("Upload error:", err);
-      alert("Failed to list item. Please try again.");
+      addToast("Failed to list item. Please try again.", "error");
     } finally {
       setLoading(false);
     }
@@ -163,10 +201,11 @@ function UploadProductForm({ onProductUploaded }) {
               onChange={handleImageUpload}
               className="file-input"
             />
-            <label htmlFor="file-upload" className="file-input-btn">
-              📷 Choose Photos
+            <label htmlFor="file-upload" className="file-input-btn" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
+              <CameraIcon size={16} />
+              <span>Choose Photos</span>
             </label>
-            <span className="file-input-info">Select one or more photos of your item</span>
+            <span className="file-input-info">Select up to 4 photos of your item</span>
           </div>
 
           {images.length > 0 && (
@@ -249,7 +288,15 @@ function UploadProductForm({ onProductUploaded }) {
             className="detect-location-btn inline-detect animate-pulse"
             disabled={detecting}
           >
-            {detecting ? "⏳ Locating..." : "📍 Auto-Detect Location"}
+            {detecting ? (
+              <>
+                <HourglassIcon size={16} className="spin-icon" style={{ marginRight: "6px" }} /> Locating...
+              </>
+            ) : (
+              <>
+                <MapPinIcon size={16} style={{ marginRight: "6px" }} /> Auto-Detect Location
+              </>
+            )}
           </button>
         </div>
 

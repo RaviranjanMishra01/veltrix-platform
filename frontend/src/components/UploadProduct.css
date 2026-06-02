@@ -61,7 +61,7 @@
 .form-group textarea:focus {
   border-color: var(--accent);
   background: var(--card-bg);
-  box-shadow: 0 0 0 4px rgba(200, 169, 110, 0.15);
+  box-shadow: 0 0 0 4px rgba(0, 164, 159, 0.15);
 }
 
 .upload-form button {
@@ -123,7 +123,7 @@
 .upload-select:focus {
   border-color: var(--accent);
   background: var(--card-bg);
-  box-shadow: 0 0 0 4px rgba(200, 169, 110, 0.15);
+  box-shadow: 0 0 0 4px rgba(0, 164, 159, 0.15);
 }
 
 .checkbox-group {
@@ -192,7 +192,7 @@
 .file-input-btn:hover {
   border-color: var(--accent);
   background: var(--card-bg);
-  box-shadow: 0 4px 10px rgba(200, 169, 110, 0.1);
+  box-shadow: 0 4px 10px rgba(0, 164, 159, 0.1);
   transform: translateY(-1px);
 }
 
@@ -278,7 +278,7 @@
   background: #fff;
   border-color: var(--accent-dark);
   color: var(--ink);
-  box-shadow: 0 4px 12px rgba(200, 169, 110, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 164, 159, 0.1);
 }
 
 .detect-location-btn:active {

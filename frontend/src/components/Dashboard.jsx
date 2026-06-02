@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import {
   getDashboard,
   logoutUser,
@@ -18,28 +19,30 @@ import {
 import { formatPrice } from "../utils/format";
 import "./Dashboard.css";
 import UploadProductForm from "./UploadProduct";
-
-const CATEGORY_ICONS = {
-  mobiles: "📱",
-  cars: "🚗",
-  bikes: "🏍️",
-  electronics: "💻",
-  furniture: "🛋️",
-  fashion: "👕",
-  books: "📚",
-  pets: "🐾",
-};
-
-const getCategoryIcon = (category = "") => {
-  const key = Object.keys(CATEGORY_ICONS).find((k) =>
-    category.toLowerCase().includes(k)
-  );
-  return key ? CATEGORY_ICONS[key] : "📦";
-};
+import {
+  ChartIcon,
+  StoreIcon,
+  MoneyIcon,
+  PackageIcon,
+  HeartIcon,
+  GearIcon,
+  LogoutIcon,
+  BellIcon,
+  ShieldIcon,
+  MapPinIcon,
+  TrashIcon,
+  PlusIcon,
+  CameraIcon,
+  HourglassIcon,
+  AlertTriangleIcon,
+  getCategorySvg
+} from "./SvgIcons";
 
 function Dashboard() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { updateUser: updateGlobalUser } = useAuth();
+  const { addToast } = useToast();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -66,6 +69,15 @@ function Dashboard() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [profileSuccess, setProfileSuccess] = useState(false);
   const [detecting, setDetecting] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.openSellForm) {
+      setActiveTab("listings");
+      setShowAddForm(true);
+      // Clear history state to prevent reopening on reload
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, navigate, location.pathname]);
 
   const fetchPurchases = async () => {
     try {
@@ -162,11 +174,11 @@ function Dashboard() {
   const handleAcceptOrder = async (orderId) => {
     try {
       await acceptOrder(orderId);
-      alert("Order accepted successfully! You can now start shipping the product.");
+      addToast("Order accepted successfully! You can now start shipping the product.", "success");
       await fetchSales();
     } catch (err) {
       console.error("Error accepting order:", err);
-      alert("Failed to accept order. Please try again.");
+      addToast("Failed to accept order. Please try again.", "error");
     }
   };
 
@@ -174,11 +186,11 @@ function Dashboard() {
   const handleShipOrder = async (orderId) => {
     try {
       await shipOrder(orderId);
-      alert("Order marked as shipped! The buyer has been notified.");
+      addToast("Order marked as shipped! The buyer has been notified.", "success");
       await fetchSales();
     } catch (err) {
       console.error("Error shipping order:", err);
-      alert("Failed to ship order. Please try again.");
+      addToast("Failed to ship order. Please try again.", "error");
     }
   };
 
@@ -186,11 +198,11 @@ function Dashboard() {
   const handleReceiveOrder = async (orderId) => {
     try {
       await receiveOrder(orderId);
-      alert("🎉 Delivery confirmed! Payment has been released from secure escrow to the seller.");
+      addToast("Delivery confirmed! Payment has been released from secure escrow to the seller.", "success");
       await Promise.all([fetchPurchases(), fetchSales()]);
     } catch (err) {
       console.error("Error confirming delivery:", err);
-      alert("Failed to confirm delivery. Please try again.");
+      addToast("Failed to confirm delivery. Please try again.", "error");
     }
   };
 
@@ -199,9 +211,10 @@ function Dashboard() {
     try {
       await removeFromWishlist(id);
       setWishlist((prev) => prev.filter((w) => w._id !== id));
+      addToast("Removed item from wishlist.", "success");
     } catch (error) {
       console.error("Error removing wishlist item:", error);
-      alert("Failed to remove item from wishlist.");
+      addToast("Failed to remove item from wishlist.", "error");
     }
   };
 
@@ -211,10 +224,10 @@ function Dashboard() {
       try {
         await deleteProduct(productId);
         setProducts((prev) => prev.filter((p) => p._id !== productId));
-        alert("Listing deleted successfully.");
+        addToast("Listing deleted successfully.", "success");
       } catch (error) {
         console.error("Error deleting product:", error);
-        alert("Failed to delete listing.");
+        addToast("Failed to delete listing.", "error");
       }
     }
   };
@@ -223,7 +236,7 @@ function Dashboard() {
     const file = e.target.files[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
+      addToast("Please select an image file.", "error");
       return;
     }
     const reader = new FileReader();
@@ -238,10 +251,11 @@ function Dashboard() {
         if (response.success) {
           setUser(response.user);
           updateGlobalUser(response.user);
+          addToast("Avatar updated successfully.", "success");
         }
       } catch (err) {
         console.error("Error auto-saving avatar:", err);
-        alert("Failed to save avatar.");
+        addToast("Failed to save avatar.", "error");
       }
     };
     reader.readAsDataURL(file);
@@ -254,16 +268,17 @@ function Dashboard() {
         setShippingProfile(prev => ({ ...prev, avatar: "" }));
         setUser(response.user);
         updateGlobalUser(response.user);
+        addToast("Avatar removed successfully.", "success");
       }
     } catch (err) {
       console.error("Error removing avatar:", err);
-      alert("Failed to remove avatar.");
+      addToast("Failed to remove avatar.", "error");
     }
   };
 
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
+      addToast("Geolocation is not supported by your browser.", "error");
       return;
     }
 
@@ -304,18 +319,18 @@ function Dashboard() {
               country: countryVal,
             }));
           } else {
-            alert("Unable to retrieve address from coordinates.");
+            addToast("Unable to retrieve address from coordinates.", "error");
           }
         } catch (err) {
           console.error("Reverse geocoding error:", err);
-          alert("Failed to retrieve location address details.");
+          addToast("Failed to retrieve location address details.", "error");
         } finally {
           setDetecting(false);
         }
       },
       (error) => {
         console.error("Geolocation error:", error);
-        alert("Location access denied or unavailable.");
+        addToast("Location access denied or unavailable.", "error");
         setDetecting(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -330,10 +345,11 @@ function Dashboard() {
       setUser(response.user);
       updateGlobalUser(response.user);
       setProfileSuccess(true);
+      addToast("Profile settings updated successfully.", "success");
       setTimeout(() => setProfileSuccess(false), 3000);
     } catch (error) {
       console.error("Error updating profile:", error);
-      alert("Failed to update profile settings.");
+      addToast("Failed to update profile settings.", "error");
     }
   };
 
@@ -396,7 +412,7 @@ function Dashboard() {
                 className={`nav-item ${activeTab === "overview" ? "active" : ""}`}
                 onClick={() => setActiveTab("overview")}
               >
-                <span className="nav-icon">📊</span>
+                <span className="nav-icon"><ChartIcon size={18} /></span>
                 <span>Overview</span>
               </button>
               <button
@@ -406,28 +422,28 @@ function Dashboard() {
                   setShowAddForm(false);
                 }}
               >
-                <span className="nav-icon">🏬</span>
+                <span className="nav-icon"><StoreIcon size={18} /></span>
                 <span>My Listings</span>
               </button>
               <button
                 className={`nav-item ${activeTab === "sales" ? "active" : ""}`}
                 onClick={() => setActiveTab("sales")}
               >
-                <span className="nav-icon">💸</span>
+                <span className="nav-icon"><MoneyIcon size={18} /></span>
                 <span>Sales Ledger</span>
               </button>
               <button
                 className={`nav-item ${activeTab === "purchases" ? "active" : ""}`}
                 onClick={() => setActiveTab("purchases")}
               >
-                <span className="nav-icon">📦</span>
+                <span className="nav-icon"><PackageIcon size={18} /></span>
                 <span>Purchase History</span>
               </button>
               <button
                 className={`nav-item ${activeTab === "wishlist" ? "active" : ""}`}
                 onClick={() => setActiveTab("wishlist")}
               >
-                <span className="nav-icon">❤️</span>
+                <span className="nav-icon"><HeartIcon size={18} /></span>
                 <span>My Wishlist</span>
                 {wishlist.length > 0 && <span className="nav-badge">{wishlist.length}</span>}
               </button>
@@ -435,18 +451,14 @@ function Dashboard() {
                 className={`nav-item ${activeTab === "profile" ? "active" : ""}`}
                 onClick={() => setActiveTab("profile")}
               >
-                <span className="nav-icon">⚙️</span>
+                <span className="nav-icon"><GearIcon size={18} /></span>
                 <span>Account Profile</span>
               </button>
             </nav>
 
             <button onClick={handleLogout} className="logout-btn">
+              <LogoutIcon size={16} />
               <span>Sign Out</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" y1="12" x2="9" y2="12"></line>
-              </svg>
             </button>
           </div>
         </aside>
@@ -460,7 +472,7 @@ function Dashboard() {
               {/* Notification Banner for Seller */}
               {sales.filter(s => s.fulfillmentStatus === "Pending Acceptance").length > 0 && (
                 <div className="escrow-alert-banner">
-                  <span className="alert-icon">🔔</span>
+                  <BellIcon size={18} className="alert-icon-svg" />
                   <div className="alert-body">
                     <strong>Pending Orders Awaiting Acceptance:</strong> You have{" "}
                     {sales.filter(s => s.fulfillmentStatus === "Pending Acceptance").length} new order(s) to process.
@@ -474,7 +486,7 @@ function Dashboard() {
               <div className="welcome-banner">
                 <div className="banner-content">
                   <span className="eyebrow">Interactive Enterprise Hub</span>
-                  <h1>Welcome back, <em>{shippingProfile.fullName?.split(" ")[0] || user?.name?.split(" ")[0] || "User"}</em> 🎉</h1>
+                  <h1>Welcome back, <em>{shippingProfile.fullName?.split(" ")[0] || user?.name?.split(" ")[0] || "User"}</em></h1>
                   <p>
                     Manage your merchant listings, track retail sales margins, view orders purchased for personal wellness, and adjust account shipping profiles.
                   </p>
@@ -484,34 +496,62 @@ function Dashboard() {
               {/* Redesigned Premium KPI rows */}
               <div className="kpi-grid">
                 <div className="kpi-card gold-border">
-                  <span className="kpi-icon">💰</span>
-                  <div className="kpi-info">
-                    <span className="kpi-value">{formatPrice(totalRevenue, shippingProfile.currency)}</span>
-                    <span className="kpi-label">Revenue Released</span>
+                  <div className="kpi-header-row">
+                    <span className="kpi-icon"><MoneyIcon size={24} color="var(--accent)" /></span>
+                    <div className="kpi-info">
+                      <span className="kpi-value">{formatPrice(totalRevenue, shippingProfile.currency)}</span>
+                      <span className="kpi-label">Revenue Released</span>
+                    </div>
+                  </div>
+                  <div className="kpi-sparkline">
+                    <svg viewBox="0 0 100 20" className="sparkline-svg">
+                      <path d="M0,15 Q15,5 30,12 T60,5 T90,15" fill="none" stroke="var(--accent)" strokeWidth="2" />
+                    </svg>
                   </div>
                 </div>
 
                 <div className="kpi-card gold-border escrow-kpi">
-                  <span className="kpi-icon">🛡️</span>
-                  <div className="kpi-info">
-                    <span className="kpi-value">{formatPrice(escrowHold, shippingProfile.currency)}</span>
-                    <span className="kpi-label">Escrow Hold Balance</span>
+                  <div className="kpi-header-row">
+                    <span className="kpi-icon"><ShieldIcon size={24} color="var(--accent)" /></span>
+                    <div className="kpi-info">
+                      <span className="kpi-value">{formatPrice(escrowHold, shippingProfile.currency)}</span>
+                      <span className="kpi-label">Escrow Hold Balance</span>
+                    </div>
+                  </div>
+                  <div className="kpi-sparkline">
+                    <svg viewBox="0 0 100 20" className="sparkline-svg">
+                      <path d="M0,10 Q20,18 40,8 T80,12 T100,5" fill="none" stroke="var(--accent)" strokeWidth="2" />
+                    </svg>
                   </div>
                 </div>
                 
                 <div className="kpi-card">
-                  <span className="kpi-icon">🛍️</span>
-                  <div className="kpi-info">
-                    <span className="kpi-value">{formatPrice(totalSpent, shippingProfile.currency)}</span>
-                    <span className="kpi-label">Total Purchased</span>
+                  <div className="kpi-header-row">
+                    <span className="kpi-icon"><PackageIcon size={24} color="var(--muted)" /></span>
+                    <div className="kpi-info">
+                      <span className="kpi-value">{formatPrice(totalSpent, shippingProfile.currency)}</span>
+                      <span className="kpi-label">Total Purchased</span>
+                    </div>
+                  </div>
+                  <div className="kpi-sparkline">
+                    <svg viewBox="0 0 100 20" className="sparkline-svg">
+                      <path d="M0,18 Q30,8 60,15 T100,10" fill="none" stroke="var(--muted)" strokeWidth="2" />
+                    </svg>
                   </div>
                 </div>
 
                 <div className="kpi-card">
-                  <span className="kpi-icon">🏬</span>
-                  <div className="kpi-info">
-                    <span className="kpi-value">{products.length}</span>
-                    <span className="kpi-label">Active Listings</span>
+                  <div className="kpi-header-row">
+                    <span className="kpi-icon"><StoreIcon size={24} color="var(--muted)" /></span>
+                    <div className="kpi-info">
+                      <span className="kpi-value">{products.length}</span>
+                      <span className="kpi-label">Active Listings</span>
+                    </div>
+                  </div>
+                  <div className="kpi-sparkline">
+                    <svg viewBox="0 0 100 20" className="sparkline-svg">
+                      <path d="M0,15 Q25,10 50,15 T75,5 T100,12" fill="none" stroke="var(--muted)" strokeWidth="2" />
+                    </svg>
                   </div>
                 </div>
               </div>
@@ -530,7 +570,9 @@ function Dashboard() {
                     <div className="activity-log-items">
                       {sales.slice(0, 3).map((item) => (
                         <div className="activity-item" key={item._id}>
-                          <span className="log-icon green">💵</span>
+                          <span className="log-icon green">
+                            <MoneyIcon size={16} color="#2b7a44" />
+                          </span>
                           <div className="log-details">
                             <span className="log-title">Sold <strong>{item.product?.name || "Deleted Product"}</strong></span>
                             <span className="log-meta">Customer: {item.buyer?.name || item.buyer?.email || "Unknown"} • {new Date(item.createdAt).toLocaleDateString()}</span>
@@ -548,7 +590,9 @@ function Dashboard() {
                     <div className="activity-log-items">
                       {purchases.slice(0, 3).map((item) => (
                         <div className="activity-item" key={item._id}>
-                          <span className="log-icon gold">📦</span>
+                          <span className="log-icon gold">
+                            <PackageIcon size={16} color="var(--accent-dark)" />
+                          </span>
                           <div className="log-details">
                             <span className="log-title">Ordered <strong>{item.product?.name || "Deleted Product"}</strong></span>
                             <span className="log-meta">Vendor: {item.seller?.name || item.seller?.email || "Unknown"} • {new Date(item.createdAt).toLocaleDateString()}</span>
@@ -575,7 +619,7 @@ function Dashboard() {
                     onClick={() => setShowAddForm(!showAddForm)}
                     className="action-pill-btn"
                   >
-                    {showAddForm ? "✕ Close Form" : "➕ List New Classified Ad"}
+                    {showAddForm ? "✕ Close Form" : "List New Classified Ad"}
                   </button>
                 </div>
               </div>
@@ -609,13 +653,13 @@ function Dashboard() {
                               {product.image ? (
                                 <img src={product.image} alt="listing" className="table-thumbnail" />
                               ) : (
-                                <span className="table-emoji">{getCategoryIcon(product.category)}</span>
+                                <span className="table-icon-wrap">{getCategorySvg(product.category, 20)}</span>
                               )}
                               <div className="prod-cell-text">
                                 <span className="p-title">{product.title || product.name}</span>
                                 {product.brand && (
                                   <span style={{ fontSize: "11px", color: "var(--muted)" }}>
-                                    {product.brand} • {product.condition} • 📍 {product.city || "Delhi"}
+                                    {product.brand} • {product.condition} • {product.city || "Delhi"}
                                   </span>
                                 )}
                                 <span className="p-desc" title={product.description}>{product.description || "No description provided."}</span>
@@ -645,7 +689,9 @@ function Dashboard() {
                       <tr>
                         <td colSpan="5">
                             <div className="dashboard-empty-state">
-                              <div className="icon">📦</div>
+                              <div className="empty-state-svg-wrap">
+                                <PackageIcon size={48} className="empty-state-svg" />
+                              </div>
                               <p>No classified ads listed yet.</p>
                               <span>Click "List New Classified Ad" to put up your first product.</span>
                             </div>
@@ -689,7 +735,7 @@ function Dashboard() {
                               <strong>{item.product?.title || item.product?.name || "Deleted Product"}</strong>
                               {item.shippingAddress && (
                                 <div className="shipping-dest-text">
-                                  📍 {item.shippingAddress.address}, {item.shippingAddress.city}, {item.shippingAddress.state}
+                                  {item.shippingAddress.address}, {item.shippingAddress.city}, {item.shippingAddress.state}
                                 </div>
                               )}
                             </div>
@@ -779,7 +825,7 @@ function Dashboard() {
                               <strong>{item.product?.title || item.product?.name || "Deleted Product"}</strong>
                               {item.shippingAddress && (
                                 <div className="shipping-dest-text">
-                                  📍 {item.shippingAddress.address}, {item.shippingAddress.city}
+                                  {item.shippingAddress.address}, {item.shippingAddress.city}
                                 </div>
                               )}
                             </div>
@@ -842,7 +888,7 @@ function Dashboard() {
                         {item.image ? (
                           <img src={item.image} alt="wishlist" className="w-image" />
                         ) : (
-                          <span className="w-emoji">{getCategoryIcon(item.category)}</span>
+                          <span className="table-icon-wrap">{getCategorySvg(item.category, 36)}</span>
                         )}
                         {item.category && <span className="w-badge">{item.category}</span>}
                       </div>
@@ -864,7 +910,7 @@ function Dashboard() {
                               onClick={() => handleBuyWishlistItem(item)} 
                               className="w-action-btn buy"
                             >
-                              🛒 Buy Now
+                              Buy Now
                             </button>
                           </div>
                         </div>
@@ -873,7 +919,9 @@ function Dashboard() {
                   ))
                 ) : (
                   <div className="dashboard-empty-state w-full">
-                    <div className="icon">❤️</div>
+                    <div className="empty-state-svg-wrap">
+                      <HeartIcon size={48} className="empty-state-svg" />
+                    </div>
                     <p>Your wishlist is empty.</p>
                     <span>Browse products in the shop and save them to buy later.</span>
                   </div>
@@ -923,7 +971,7 @@ function Dashboard() {
                         style={{ display: "none" }}
                       />
                       <label htmlFor="avatar-upload" className="file-input-btn">
-                        📷 Choose New Photo
+                        <CameraIcon size={16} style={{ marginRight: "6px" }} /> Choose New Photo
                       </label>
                       {shippingProfile.avatar && (
                         <button
@@ -993,7 +1041,15 @@ function Dashboard() {
                     className="detect-location-btn animate-pulse"
                     disabled={detecting}
                   >
-                    {detecting ? "⏳ Auto-Detecting Location..." : "📍 Auto-Detect Current Location"}
+                    {detecting ? (
+                      <>
+                        <HourglassIcon size={16} className="spin-icon" style={{ marginRight: "6px" }} /> Auto-Detecting Location...
+                      </>
+                    ) : (
+                      <>
+                        <MapPinIcon size={16} style={{ marginRight: "6px" }} /> Auto-Detect Current Location
+                      </>
+                    )}
                   </button>
                   
                   <div className="form-group">

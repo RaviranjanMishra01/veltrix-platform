@@ -56,6 +56,20 @@ export const forgotPassword = async (
     return res.data;
 };
 
+// Reset Password
+export const resetPassword = async (email, otp, newPassword) => {
+    const res = await API.post(
+        "/api/auth/reset-password",
+        {
+            email,
+            otp,
+            newPassword
+        }
+    );
+
+    return res.data;
+};
+
 // Get Current Logged In User
 export const getCurrentUser = async () => {
     const res = await API.get(

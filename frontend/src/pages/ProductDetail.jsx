@@ -7,36 +7,44 @@ import {
   getWishlist
 } from "../APIS/authApi";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { formatPrice } from "../utils/format";
 import "./ProductDetail.css";
+import { MapPinIcon, ShieldIcon, PhoneIcon, getCategorySvg } from "../components/SvgIcons";
 
-const CATEGORY_ICONS = {
-  mobiles: "📱",
-  cars: "🚗",
-  bikes: "🏍️",
-  electronics: "💻",
-  furniture: "🛋️",
-  fashion: "👕",
-  books: "📚",
-  pets: "🐾",
-};
-
-const getCategoryIcon = (category = "") => {
-  const key = Object.keys(CATEGORY_ICONS).find((k) =>
-    category.toLowerCase().includes(k)
-  );
-  return key ? CATEGORY_ICONS[key] : "📦";
+const formatRelativeDate = (dateString) => {
+  if (!dateString) return "Recent";
+  const date = new Date(dateString);
+  const now = new Date();
+  
+  const diffTime = now - date;
+  if (diffTime < 0) return "Recent";
+  
+  const diffMinutes = Math.floor(diffTime / (1000 * 60));
+  if (diffMinutes < 60) return `${diffMinutes} mins ago`;
+  
+  const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+  if (diffHours < 24) return `${diffHours} hours ago`;
+  
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays} days ago`;
+  
+  return date.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
 };
 
 export default function ProductDetail() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { addToast } = useToast();
 
   const [product, setProduct] = useState(null);
+  const [selectedImage, setSelectedImage] = useState("");
   const [loading, setLoading] = useState(true);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [error, setError] = useState("");
+  const [showPhone, setShowPhone] = useState(false);
 
   // Load product detail and check wishlist status
   useEffect(() => {
@@ -46,8 +54,8 @@ export default function ProductDetail() {
         const response = await getProductDetail(productId);
         if (response.success && response.product) {
           setProduct(response.product);
+          setSelectedImage(response.product.image || (response.product.images && response.product.images[0]) || "");
           
-          // If logged in, fetch wishlist to set initial heart status
           if (user) {
             const wishResponse = await getWishlist();
             const wishlistItems = wishResponse.products || [];
@@ -70,7 +78,7 @@ export default function ProductDetail() {
 
   const handleBuy = () => {
     if (!user) {
-      alert("Please login to purchase products.");
+      addToast("Please login to purchase products.", "info");
       navigate("/login");
       return;
     }
@@ -79,7 +87,7 @@ export default function ProductDetail() {
 
   const handleToggleWishlist = async () => {
     if (!user) {
-      alert("Please login to manage your wishlist.");
+      addToast("Please login to manage your wishlist.", "info");
       navigate("/login");
       return;
     }
@@ -88,14 +96,25 @@ export default function ProductDetail() {
       if (isWishlisted) {
         await removeFromWishlist(product._id);
         setIsWishlisted(false);
+        addToast("Removed item from wishlist.", "success");
       } else {
         await addToWishlist(product._id);
         setIsWishlisted(true);
+        addToast("Added item to wishlist!", "wishlist");
       }
     } catch (err) {
       console.error("Wishlist toggle error:", err);
-      alert("Failed to update wishlist. Please try again.");
+      addToast("Failed to update wishlist.", "error");
     }
+  };
+
+  const handleStartChat = () => {
+    if (!user) {
+      addToast("Please login to chat with the seller.", "info");
+      navigate("/login");
+      return;
+    }
+    addToast(`Initiating secure chat connection with ${product.seller?.name || "the seller"}...`, "info");
   };
 
   if (loading) {
@@ -114,125 +133,177 @@ export default function ProductDetail() {
           <span className="error-icon">⚠️</span>
           <p className="error-message">{error || "Product not found."}</p>
           <button onClick={() => navigate("/")} className="back-home-btn">
-            Return to Shop
+            Return to Marketplace
           </button>
         </div>
       </div>
     );
   }
 
-  // Display user's currency preference if logged in, otherwise default to INR (₹)
   const displayCurrency = user?.currency || "INR (₹)";
 
   return (
-    <main className="detail-page">
-      {/* Back navigation */}
+    <main className="classified-detail-page">
+      {/* Back Nav Link */}
       <div className="detail-back-nav">
         <button onClick={() => navigate(-1)} className="back-arrow-btn">
-          ← Back to Shop
+          ← Back to Results
         </button>
       </div>
 
-      <div className="detail-grid">
+      <div className="detail-layout-grid">
         
-        {/* Left Side: Product Illustration */}
-        <section className="detail-visual-panel">
-          <div className="detail-visual-card">
-            {product.image ? (
-              <img src={product.image} alt={product.title || product.name} className="detail-image" />
+        {/* LEFT COLUMN: Gallery, specifications, description */}
+        <div className="detail-left-column">
+          
+          {/* Gallery View */}
+          <div className="detail-image-card">
+            {selectedImage ? (
+              <img src={selectedImage} alt={product.title} className="detail-primary-image" />
             ) : (
-              <span className="detail-large-emoji">{getCategoryIcon(product.category)}</span>
+              <div className="detail-emoji-placeholder">
+                {getCategorySvg(product.category, 64)}
+              </div>
             )}
-            <span className="detail-category-badge">{product.category || "Classified"}</span>
-          </div>
-          
-          <div className="detail-certifications">
-            <span className="cert-item">🤝 Secure COD Payment</span>
-            <span className="cert-item">📍 Location Verified</span>
-            <span className="cert-item">🔍 Quality Checked</span>
-          </div>
-        </section>
-
-        {/* Right Side: Product Bio & Merchant Info */}
-        <section className="detail-info-panel">
-          <span className="detail-eyebrow">{product.category}</span>
-          <h1 className="detail-title">{product.title || product.name}</h1>
-          
-          <div className="detail-price-row">
-            <span className="detail-price-value">{formatPrice(product.price, displayCurrency)}</span>
-            <span className="detail-price-tax">{product.isNegotiable ? "Negotiable" : "Fixed Price"} / Cash on Delivery</span>
+            <span className="detail-category-badge-floating">{product.category}</span>
           </div>
 
-          <p className="detail-description">{product.description}</p>
+          {/* Image Thumbnails Slider */}
+          {product.images && product.images.length > 1 && (
+            <div className="detail-image-thumbnails">
+              {product.images.map((img, idx) => (
+                <div 
+                  key={idx} 
+                  className={`thumbnail-item ${selectedImage === img ? "active" : ""}`}
+                  onClick={() => setSelectedImage(img)}
+                >
+                  <img src={img} alt={`thumbnail-${idx}`} />
+                </div>
+              ))}
+            </div>
+          )}
 
-          {/* Seller / Merchant Bio Card */}
-          <div className="detail-merchant-card">
-            <div className="merchant-header">
-              {product.seller?.avatar ? (
-                <img src={product.seller.avatar} alt="Merchant Avatar" className="merchant-avatar-img" />
-              ) : (
-                <span className="merchant-avatar">👤</span>
-              )}
-              <div className="merchant-meta">
-                <h4>{product.seller?.name || "Independent Seller"}</h4>
-                <p>{product.seller?.isVerified ? "✅ Verified Seller" : "Registered Seller"}</p>
+          {/* Specifications Card */}
+          <div className="detail-specs-card">
+            <h3>Specifications</h3>
+            <div className="specs-grid-layout">
+              <div className="spec-item">
+                <span className="spec-label">Condition</span>
+                <span className="spec-value highlight-badge">{product.condition || "Used"}</span>
+              </div>
+              <div className="spec-item">
+                <span className="spec-label">Brand / Model</span>
+                <span className="spec-value">{product.brand || "Generic / Other"}</span>
+              </div>
+              <div className="spec-item">
+                <span className="spec-label">Negotiable</span>
+                <span className="spec-value">{product.isNegotiable ? "Yes (Negotiate)" : "No (Fixed)"}</span>
+              </div>
+              <div className="spec-item">
+                <span className="spec-label">Delivery type</span>
+                <span className="spec-value">{product.deliveryType || "Cash on Delivery"}</span>
               </div>
             </div>
-            <div className="merchant-details">
-              <p><strong>Condition:</strong> {product.condition || "Used"}</p>
-              <p><strong>Brand:</strong> {product.brand || "Generic"}</p>
-              <p><strong>Location:</strong> {product.city || product.seller?.city || "Delhi"}, {product.state || product.seller?.state || "Delhi"}</p>
-              <p><strong>Phone:</strong> {product.seller?.phone || "Not provided"}</p>
+          </div>
+
+          {/* Detailed Description */}
+          <div className="detail-desc-card">
+            <h3>Description</h3>
+            <p className="description-text-body">{product.description}</p>
+          </div>
+
+        </div>
+
+        {/* RIGHT COLUMN: Price, seller, safety */}
+        <div className="detail-right-column">
+          
+          {/* Card 1: Listing Details & Buy Button */}
+          <div className="side-card price-details-side-card">
+            <div className="side-price-row">
+              <span className="side-price-tag">{formatPrice(product.price, displayCurrency)}</span>
+              <button 
+                onClick={handleToggleWishlist} 
+                className={`side-wishlist-heart-btn ${isWishlisted ? "active" : ""}`}
+                title="Save Ad"
+              >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill={isWishlisted ? "#ff5722" : "none"} stroke={isWishlisted ? "#ff5722" : "currentColor"} strokeWidth="2">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+              </button>
+            </div>
+            
+            <h1 className="side-listing-title">{product.title}</h1>
+            
+            <div className="side-listing-location-date">
+              <span className="loc" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <MapPinIcon size={14} />
+                <span>{product.city || "Delhi"}, {product.state || "Delhi"}</span>
+              </span>
+              <span className="dot">•</span>
+              <span className="date">{formatRelativeDate(product.createdAt)}</span>
+            </div>
+
+            <button onClick={handleBuy} className="side-buy-now-action-btn">
+              Make COD Purchase (Escrow)
+            </button>
+          </div>
+
+          {/* Card 2: Seller Information */}
+          <div className="side-card seller-info-side-card">
+            <h3 className="side-section-heading">Seller Profile</h3>
+            <div className="seller-profile-header">
+              {product.seller?.avatar ? (
+                <img src={product.seller.avatar} alt={product.seller.name} className="side-seller-avatar-img" />
+              ) : (
+                <div className="side-seller-avatar-placeholder">
+                  {product.seller?.name ? product.seller.name[0].toUpperCase() : "U"}
+                </div>
+              )}
+              <div className="side-seller-meta">
+                <h4>{product.seller?.name || "Marketplace Seller"}</h4>
+                <p className="seller-status-label">
+                  {product.seller?.isVerified ? "Verified Merchant" : "Registered Member"}
+                </p>
+              </div>
+            </div>
+
+            <div className="seller-details-list">
+              <p><strong>Member City:</strong> {product.seller?.city || "Delhi"}</p>
+            </div>
+
+            <div className="seller-actions-vertical-group">
+              <button onClick={handleStartChat} className="seller-chat-action-btn">
+                Chat with Seller
+              </button>
+              
+              <button 
+                onClick={() => setShowPhone(!showPhone)} 
+                className="seller-phone-action-btn"
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}
+              >
+                <PhoneIcon size={16} />
+                <span>{showPhone ? (product.seller?.phone || "No phone listed") : "Show Seller Phone"}</span>
+              </button>
             </div>
           </div>
 
-          {/* Call to Actions */}
-          <div className="detail-actions-row">
-            <button 
-              onClick={handleBuy} 
-              className="detail-buy-btn"
-            >
-              Buy Now
-            </button>
-            
-            <button 
-              onClick={handleToggleWishlist} 
-              className={`detail-wishlist-btn ${isWishlisted ? "active" : ""}`}
-              title={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
-            >
-              {isWishlisted ? "❤️ Saved in Wishlist" : "🤍 Save to Wishlist"}
-            </button>
+          {/* Card 3: Safety Transaction Guidelines */}
+          <div className="side-card safety-guidelines-side-card">
+            <h3 className="side-section-heading" style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <ShieldIcon size={18} />
+              <span>Safety Tips</span>
+            </h3>
+            <ul className="safety-points-list">
+              <li>Meet seller in a safe, public location (e.g. metro station, mall).</li>
+              <li>Inspect the product physically and verify working status before paying.</li>
+              <li>Do not send advance online deposits or wire payments directly.</li>
+              <li>Pay using Cash on Delivery or in-person Cash.</li>
+            </ul>
           </div>
-        </section>
+
+        </div>
 
       </div>
-
-      {/* Reviews Section */}
-      <section className="detail-reviews-section">
-        <h2>Customer Verifications & Reviews</h2>
-        <div className="reviews-grid">
-          <div className="review-card">
-            <div className="review-header">
-              <span className="stars">★★★★★</span>
-              <span className="reviewer">Rahul S.</span>
-              <span className="badge-verified">Verified Buyer</span>
-            </div>
-            <p className="review-body">
-              "Outstanding bioavailability. Delivery was swift, packaging is premium. Will purchase again."
-            </p>
-          </div>
-          <div className="review-card">
-            <div className="review-header">
-              <span className="stars">★★★★★</span>
-              <span className="reviewer">Priya M.</span>
-              <span className="badge-verified">Verified Buyer</span>
-            </div>
-            <p className="review-body">
-              "Lab purity reports were attached. It's rare to see a marketplace with this level of listing verification."
-            </p>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }

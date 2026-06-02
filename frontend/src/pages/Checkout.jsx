@@ -2,13 +2,16 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getProductDetail, purchaseProduct, removeFromWishlist, getWishlist } from "../APIS/authApi";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import { formatPrice } from "../utils/format";
 import "./Checkout.css";
+import { PackageIcon, ShieldIcon } from "../components/SvgIcons";
 
 export default function Checkout() {
   const { productId } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { addToast } = useToast();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -56,7 +59,7 @@ export default function Checkout() {
   const handleAddressSubmit = (e) => {
     e.preventDefault();
     if (!address.address || !address.city || !address.state || !address.zipCode) {
-      alert("Please fill in all shipping details.");
+      addToast("Please fill in all shipping details.", "error");
       return;
     }
     setStep(2);
@@ -309,7 +312,9 @@ export default function Checkout() {
             <h3>Order Summary</h3>
             
             <div className="summary-product-card">
-              <div className="summary-emoji-avatar">📦</div>
+              <div className="summary-emoji-avatar" style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "var(--muted)" }}>
+                <PackageIcon size={28} />
+              </div>
               <div className="summary-product-meta">
                 <h4>{product?.title}</h4>
                 <span className="summary-category">{product?.category}</span>
@@ -338,8 +343,14 @@ export default function Checkout() {
             </div>
 
             <div className="checkout-trust-badges">
-              <p>🛡️ Secure COD Booking</p>
-              <p>📦 100% Purity Escrow Guarantee</p>
+              <p style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <ShieldIcon size={16} color="var(--accent)" />
+                <span>Secure COD Booking</span>
+              </p>
+              <p style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <PackageIcon size={16} color="var(--accent)" />
+                <span>100% Purity Escrow Guarantee</span>
+              </p>
             </div>
           </aside>
         )}

@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../APIS/authApi";
+import { useToast } from "../context/ToastContext";
 import "./RegisterForm.css";
+import { HourglassIcon, MapPinIcon } from "./SvgIcons";
 
 const CURRENCIES = ["INR (₹)", "USD ($)", "EUR (€)", "GBP (£)"];
 
 function Register() {
   const navigate = useNavigate();
+  const { addToast } = useToast();
   const [detecting, setDetecting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -24,7 +27,7 @@ function Register() {
 
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      alert("Geolocation is not supported by your browser.");
+      addToast("Geolocation is not supported by your browser.", "error");
       return;
     }
 
@@ -65,18 +68,18 @@ function Register() {
               country: countryVal,
             }));
           } else {
-            alert("Unable to retrieve address from coordinates.");
+            addToast("Unable to retrieve address from coordinates.", "error");
           }
         } catch (err) {
           console.error("Reverse geocoding error:", err);
-          alert("Failed to retrieve location address details.");
+          addToast("Failed to retrieve location address details.", "error");
         } finally {
           setDetecting(false);
         }
       },
       (error) => {
         console.error("Geolocation error:", error);
-        alert("Location access denied or unavailable.");
+        addToast("Location access denied or unavailable.", "error");
         setDetecting(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
@@ -96,11 +99,11 @@ function Register() {
     try {
       const res = await registerUser(formData);
       console.log(res);
-      alert("User Registered Successfully. Redirecting to login...");
+      addToast("User Registered Successfully. Redirecting to login...", "success");
       navigate("/login");
     } catch (err) {
       console.log(err.response?.data || err.message);
-      alert("Registration Failed: " + (err.response?.data?.message || err.message));
+      addToast("Registration Failed: " + (err.response?.data?.message || err.message), "error");
     }
   };
 
@@ -175,7 +178,15 @@ function Register() {
             className="detect-location-btn animate-pulse"
             disabled={detecting}
           >
-            {detecting ? "⏳ Auto-Detecting Location..." : "📍 Auto-Detect Current Location"}
+            {detecting ? (
+              <>
+                <HourglassIcon size={16} className="spin-icon" style={{ marginRight: "6px" }} /> Auto-Detecting Location...
+              </>
+            ) : (
+              <>
+                <MapPinIcon size={16} style={{ marginRight: "6px" }} /> Auto-Detect Current Location
+              </>
+            )}
           </button>
           
           <div className="form-grid-two">
