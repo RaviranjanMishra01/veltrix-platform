@@ -903,11 +903,15 @@ function Dashboard() {
                   {/* Avatar Upload Control */}
                   <div className="avatar-edit-section">
                     <div className="avatar-edit-preview-wrap">
-                      <img
-                        src={shippingProfile.avatar || "https://imgs.search.brave.com/besSVxoZwywh9xn1XLLGSE6mrtmR6P1izDJzoxg5bbc/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMjE4/ODY2NTU3OC9waG90/by9zbWlsaW5nLXlv/dW5nLWJveS1vdXRk/b29ycy5qcGc_cz02/MTJ4NjEyJnc9MCZr/PTIwJmM9UDluelJa/MWc1aDhSQk9SM3pL/QmN0V0Q1TUNxOUxk/WmNfbHJacUQyQVdE/az0"}
-                        alt="Avatar Preview"
-                        className="avatar-edit-preview"
-                      />
+                      {shippingProfile.avatar ? (
+                        <img
+                          src={shippingProfile.avatar}
+                          alt="Avatar Preview"
+                          className="avatar-edit-preview"
+                        />
+                      ) : (
+                        <div className="avatar-edit-placeholder">{initials}</div>
+                      )}
                     </div>
                     <div className="avatar-file-input-wrapper">
                       <input

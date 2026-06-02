@@ -168,7 +168,11 @@ export default function ProductDetail() {
           {/* Seller / Merchant Bio Card */}
           <div className="detail-merchant-card">
             <div className="merchant-header">
-              <span className="merchant-avatar">👤</span>
+              {product.seller?.avatar ? (
+                <img src={product.seller.avatar} alt="Merchant Avatar" className="merchant-avatar-img" />
+              ) : (
+                <span className="merchant-avatar">👤</span>
+              )}
               <div className="merchant-meta">
                 <h4>{product.seller?.name || "Independent Seller"}</h4>
                 <p>{product.seller?.isVerified ? "✅ Verified Seller" : "Registered Seller"}</p>

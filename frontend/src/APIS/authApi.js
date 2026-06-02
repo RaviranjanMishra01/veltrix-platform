@@ -5,7 +5,7 @@ import axios from "axios";
 */
 
 const API = axios.create({
-    baseURL: "https://veltrix-platform-x8uh.onrender.com",
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
     withCredentials: true,
 });
 

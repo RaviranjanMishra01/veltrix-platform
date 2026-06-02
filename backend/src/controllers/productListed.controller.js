@@ -9,7 +9,7 @@ const productList = async (req, res) => {
         res.status(200).json({
             success: true,
             count: allProducts.length,
-            data: allProducts,
+            data: allProducts,  
         });
     } catch (error) {
         res.status(500).json({
