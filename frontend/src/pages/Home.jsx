@@ -33,32 +33,32 @@ function SkeletonCard() {
         <div className="skeleton-line short" />
         <div className="skeleton-line medium" />
         <div className="skeleton-line full" />
-        <div className="skeleton-line full" />
       </div>
     </div>
   );
 }
 
-/* Individual product card */
-function ProductCard({ product, isWishlisted, onBuy, onToggleWishlist, currency }) {
-  const { _id, title, name, description, price, category, condition, brand, city, image } = product;
+/* Individual product card (Minimalist design matching image) */
+function ProductCard({ product, isWishlisted, onToggleWishlist, currency }) {
+  const { _id, title, name, price, category, brand, image, seller } = product;
 
   return (
-    <div className="product-card">
-      <Link to={`/product/${_id}`} style={{ textDecoration: "none", color: "inherit", display: "flex", flexDirection: "column", height: "100%", flex: 1 }}>
-        <div className="card-image-wrap">
+    <div className="estore-product-card">
+      <Link to={`/product/${_id}`} className="card-link-wrapper">
+        
+        {/* Grey Image Background Wrapper */}
+        <div className="card-image-container">
           {image ? (
-            <img src={image} alt={title || name} loading="lazy" />
+            <img src={image} alt={title || name} className="card-product-image" loading="lazy" />
           ) : (
-            <div className="card-image-placeholder">
+            <div className="card-image-placeholder-emoji">
               <span>{getCategoryIcon(category)}</span>
             </div>
           )}
-          {category && <span className="card-badge">{category}</span>}
           
           {/* Wishlist Button Overlay */}
           <button
-            className={`card-wishlist-btn${isWishlisted ? " active" : ""}`}
+            className={`card-heart-btn${isWishlisted ? " active" : ""}`}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -66,33 +66,28 @@ function ProductCard({ product, isWishlisted, onBuy, onToggleWishlist, currency 
             }}
             title={isWishlisted ? "Remove from Wishlist" : "Add to Wishlist"}
           >
-            {isWishlisted ? "❤️" : "🤍"}
+            {isWishlisted ? (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#ff5722" stroke="#ff5722" strokeWidth="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            )}
           </button>
         </div>
 
-        <div className="card-body">
-          <p className="card-category">
-            {brand ? `${brand} • ` : ""}{condition || "Used"}
-          </p>
-          <h3 className="card-name">{title || name}</h3>
-          {description && <p className="card-description">{description}</p>}
-          <div className="card-footer">
-            <p className="card-price">
-              {formatPrice(price, currency)}
-              {city && <span className="card-loc-span">📍 {city}</span>}
-            </p>
-            <button 
-              className="card-btn" 
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                onBuy(_id);
-              }}
-            >
-              Buy
-            </button>
+        {/* Text Body */}
+        <div className="card-info-section">
+          <div className="price-row">
+            <span className="current-price">{formatPrice(price, currency)}</span>
+            {brand === "Xiaomi" && <span className="original-price">{formatPrice(price * 1.3, currency)}</span>}
           </div>
+          <h4 className="product-title">{title || name}</h4>
+          <p className="product-brand">{brand || seller?.name || "Veltrix Verified Seller"}</p>
         </div>
+
       </Link>
     </div>
   );
@@ -201,89 +196,108 @@ export default function Home() {
       ? products
       : products.filter((p) => p.category === activeFilter);
 
+  // Find Cast Lights or fallback product for Right Hero Card
+  const rightHeroProduct = products.find(p => p.title?.toLowerCase().includes("cast") || p.title?.toLowerCase().includes("light")) || products[0];
+
+  const handleBuyRightProduct = () => {
+    if (rightHeroProduct) {
+      handleBuy(rightHeroProduct._id);
+    } else {
+      scrollToCatalog();
+    }
+  };
+
   return (
-    <main>
-      {/* ── Section 1: Hero Section ── */}
-      <section className="hero-section">
-        <div className="hero-content">
-          <span className="hero-badge">Verified P2P Classifieds Hub</span>
-          <h1 className="hero-title">
-            Find Mapped <em>Classifieds</em>
-          </h1>
-          <p className="hero-desc">
-            Buy and sell mobiles, cars, bikes, electronics, furniture, books, and more. Confirmed Cash on Delivery (COD) is available for all listings with escrow security protection.
-          </p>
-          <div className="hero-actions">
-            <button onClick={scrollToCatalog} className="hero-primary-btn">
-              Browse Listings
-            </button>
-            <button onClick={() => navigate("/about")} className="hero-secondary-btn">
-              Trust & COD Guarantee
-            </button>
+    <main className="estore-homepage">
+      
+      {/* Hero Section Grid */}
+      <section className="hero-grid-section">
+        <div className="hero-grid-container">
+          
+          {/* Left Hero Card */}
+          <div className="hero-card-left" style={{ backgroundImage: `url('/assets/hero_interior.png')` }}>
+            <div className="hero-overlay-badge">
+              <span className="badge-bolt-icon">⚡</span>
+              <span>Complete your interior with a minimalist designer chandelier</span>
+            </div>
+            
+            <div className="hero-translucent-bar">
+              <div className="bar-product-info">
+                <img src="/assets/minimal_chair.png" alt="Minimal Chair Thumbnail" className="bar-thumb" />
+                <div className="bar-text">
+                  <h4>Minimal chair</h4>
+                  <p>Yoell</p>
+                </div>
+              </div>
+              <div className="bar-pagination">
+                <button className="pag-btn">❮</button>
+                <span className="pag-indicator">1/5</span>
+                <button className="pag-btn">❯</button>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* ── Section 2: Core Propositions Bar ── */}
-      <section className="home-features-banner">
-        <div className="feature-badge-card">
-          <span className="feature-badge-icon">💵</span>
-          <div className="feature-badge-text">
-            <h3>COD Shipping</h3>
-            <p>Pay cash when items arrive</p>
-          </div>
-        </div>
-        <div className="feature-badge-card">
-          <span className="feature-badge-icon">📍</span>
-          <div className="feature-badge-text">
-            <h3>Local Mapping</h3>
-            <p>Filter deals in your city</p>
-          </div>
-        </div>
-        <div className="feature-badge-card">
-          <span className="feature-badge-icon">🛡️</span>
-          <div className="feature-badge-text">
-            <h3>Escrow Protected</h3>
-            <p>Payment released on confirmation</p>
-          </div>
-        </div>
-      </section>
+          {/* Right Hero Card */}
+          <div className="hero-card-right">
+            <div className="right-card-header">
+              <div className="color-dots">
+                <span className="dot dot-gray"></span>
+                <span className="dot dot-black"></span>
+                <span className="dot dot-orange"></span>
+              </div>
+            </div>
+            
+            <div className="right-product-image-wrap">
+              <img src="/assets/hanging_lamp.png" alt="Cast Lights Pendant" className="right-product-image" />
+            </div>
 
-      {/* ── Section 3: Product Catalog Directory ── */}
-      <section ref={catalogRef} className="products-section">
-        <div className="section-title-block">
-          <h2>Marketplace Listings</h2>
-          <p className="subtitle">
-            Explore verified peer-to-peer offers filtered by category and location.
-          </p>
-        </div>
-
-        {/* Filter Bar */}
-        {!loading && categories.length > 1 && (
-          <div className="filter-bar">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                className={`filter-btn${activeFilter === cat ? " active" : ""}`}
-                onClick={() => setActiveFilter(cat)}
-              >
-                {getCategoryIcon(cat)} {cat}
+            <div className="right-card-footer">
+              <div className="right-text-wrap">
+                <h3>Cast Lights</h3>
+                <p>GlowGalore Store</p>
+              </div>
+              
+              <button onClick={handleBuyRightProduct} className="add-to-cart-btn">
+                Add to cart <span className="btn-price">$45.90</span>
               </button>
-            ))}
+            </div>
           </div>
-        )}
 
-        <div className="products-grid">
+        </div>
+      </section>
+
+      {/* Popular Products Directory */}
+      <section ref={catalogRef} className="products-section">
+        <div className="section-title-block-horizontal">
+          <h2 className="section-title-popular">Popular products</h2>
+          
+          {/* Filter Bar Pills */}
+          {!loading && categories.length > 1 && (
+            <div className="category-pills-bar">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  className={`category-pill-btn${activeFilter === cat ? " active" : ""}`}
+                  onClick={() => setActiveFilter(cat)}
+                >
+                  {cat === "All" ? "All products" : cat}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Product Cards Grid */}
+        <div className="estore-products-grid">
           {loading ? (
             /* Skeleton placeholders */
-            Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)
+            Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
           ) : displayed.length > 0 ? (
             displayed.map((product) => (
               <ProductCard 
                 key={product._id} 
                 product={product} 
                 isWishlisted={wishlistIds.has(product._id)}
-                onBuy={handleBuy}
                 onToggleWishlist={handleToggleWishlist}
                 currency={user?.currency || "INR (₹)"}
               />
@@ -297,55 +311,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Section 4: Merchant Onboarding CTA ── */}
-      <section className="merchant-cta-section">
-        <div className="merchant-cta-card">
-          <div className="merchant-cta-content">
-            <h2>List Your Own <em>Items for Sale</em></h2>
-            <p>
-              Got a mobile, car, bike, book, or furniture to sell? List it on Veltrix today. Select your city, set negotiation availability, choose Cash on Delivery, and reach buyers near you instantly.
-            </p>
-          </div>
-          <button onClick={() => navigate("/dashboard")} className="merchant-cta-btn">
-            List an Item Now
-          </button>
-        </div>
-      </section>
-
-      {/* ── Section 5: Trust & Quality Assurance ── */}
-      <section className="trust-section">
-        <div className="section-title-block">
-          <h2>Peer-to-Peer Safety Standards</h2>
-          <p className="subtitle">Every classified listing is designed to protect both buyers and sellers.</p>
-        </div>
-        <div className="trust-card-grid">
-          <div className="trust-card">
-            <span className="trust-icon">🛡️</span>
-            <h3>COD Escrow Guarantee</h3>
-            <p>
-              Under our COD escrow system, the delivery agent handles the cash payment. The funds are held secure by the platform and only released to the seller after the buyer verifies the product.
-            </p>
-            <div className="trust-list">
-              <span className="trust-list-item"><span className="trust-check">✓</span> Verify product upon delivery</span>
-              <span className="trust-list-item"><span className="trust-check">✓</span> Cash released only after confirmation</span>
-              <span className="trust-list-item"><span className="trust-check">✓</span> Zero risk of pre-payment scams</span>
-            </div>
-          </div>
-
-          <div className="trust-card">
-            <span className="trust-icon">📍</span>
-            <h3>Localized Ad Mapping</h3>
-            <p>
-              We prioritize showing you listings within your city or region. Negotiate and arrange for direct pickup or standard Cash on Delivery shipping options.
-            </p>
-            <div className="trust-list">
-              <span className="trust-list-item"><span className="trust-check">✓</span> City-level location filtering</span>
-              <span className="trust-list-item"><span className="trust-check">✓</span> Negotiable price flags</span>
-              <span className="trust-list-item"><span className="trust-check">✓</span> Direct contact options</span>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }

@@ -4,7 +4,9 @@
   "scripts": {
     "dev": "concurrently \"npm run server\" \"npm run client\"",
     "server": "cd backend && npm run dev",
-    "client": "cd frontend && npm run dev"
+    "client": "cd frontend && npm run dev",
+    "build": "npm run build --prefix frontend",
+    "start": "node backend/index.js"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
