@@ -13,7 +13,9 @@ const userSchema = new mongoose.Schema({
   zipCode: { type: String, required: true },
   country: { type: String, required: true },
   currency: { type: String, required: true, default: "INR (₹)" },
-  isVerified: { type: Boolean, default: false }
+  isVerified: { type: Boolean, default: false },
+  resetPasswordOtp: { type: String, default: "" },
+  resetPasswordOtpExpiry: { type: Date }
 }, { timestamps: true });
 
 export default mongoose.model("User", userSchema);
