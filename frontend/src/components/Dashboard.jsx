@@ -41,10 +41,17 @@ import {
 function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { updateUser: updateGlobalUser } = useAuth();
+  const { user: globalUser, loading: globalLoading, updateUser: updateGlobalUser } = useAuth();
   const { addToast } = useToast();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  // Safeguard: Redirect to login if user is logged out
+  useEffect(() => {
+    if (!globalLoading && !globalUser) {
+      navigate("/login");
+    }
+  }, [globalUser, globalLoading, navigate]);
   const [error, setError] = useState("");
   const [products, setProducts] = useState([]);
   const [activeTab, setActiveTab] = useState("overview");
@@ -574,7 +581,7 @@ function Dashboard() {
                             <MoneyIcon size={16} color="#2b7a44" />
                           </span>
                           <div className="log-details">
-                            <span className="log-title">Sold <strong>{item.product?.name || "Deleted Product"}</strong></span>
+                            <span className="log-title">Sold <strong>{item.product?.title || item.product?.name || "Deleted Product"}</strong></span>
                             <span className="log-meta">Customer: {item.buyer?.name || item.buyer?.email || "Unknown"} • {new Date(item.createdAt).toLocaleDateString()}</span>
                           </div>
                           <span className="log-amount">+{formatPrice(item.price, shippingProfile.currency)}</span>
@@ -594,7 +601,7 @@ function Dashboard() {
                             <PackageIcon size={16} color="var(--accent-dark)" />
                           </span>
                           <div className="log-details">
-                            <span className="log-title">Ordered <strong>{item.product?.name || "Deleted Product"}</strong></span>
+                            <span className="log-title">Ordered <strong>{item.product?.title || item.product?.name || "Deleted Product"}</strong></span>
                             <span className="log-meta">Vendor: {item.seller?.name || item.seller?.email || "Unknown"} • {new Date(item.createdAt).toLocaleDateString()}</span>
                           </div>
                           <span className="log-amount font-ink">-{formatPrice(item.price, shippingProfile.currency)}</span>
@@ -676,7 +683,7 @@ function Dashboard() {
                           <td>
                             <div className="table-actions">
                               <button 
-                                onClick={() => handleDeleteProduct(product._id, product.name)} 
+                                onClick={() => handleDeleteProduct(product._id, product.title || product.name)} 
                                 className="table-btn delete"
                               >
                                 Delete
