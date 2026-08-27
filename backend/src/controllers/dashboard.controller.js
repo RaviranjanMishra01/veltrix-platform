@@ -33,98 +33,26 @@ export const uploadProduct = async (req, res) => {
     try {
         const { title, description, price, category, condition, brand, images, city, state, isNegotiable, deliveryType } = req.body;
 
-        // 1. Data existence check
-        if (title === undefined || description === undefined || price === undefined || category === undefined) {
+        if (!title || !description || !price || !category) {
             return res.status(400).json({
                 success: false,
-                message: "Title, Description, Price, and Category are required fields."
+                message: "Title, Description, Price, and Category are required"
             });
-        }
-
-        // 2. String validations
-        if (typeof title !== "string" || title.trim().length < 3 || title.trim().length > 100) {
-            return res.status(400).json({
-                success: false,
-                message: "Title must be a text description between 3 and 100 characters."
-            });
-        }
-        if (typeof description !== "string" || description.trim().length < 10 || description.trim().length > 2000) {
-            return res.status(400).json({
-                success: false,
-                message: "Description must be a text description between 10 and 2000 characters."
-            });
-        }
-        if (typeof category !== "string") {
-            return res.status(400).json({
-                success: false,
-                message: "Category must be a text value."
-            });
-        }
-        
-        const allowedCategories = ["Mobiles", "Cars", "Bikes", "Electronics", "Furniture", "Fashion", "Books", "Pets"];
-        if (!allowedCategories.includes(category)) {
-            return res.status(400).json({
-                success: false,
-                message: `Category must be one of: ${allowedCategories.join(", ")}.`
-            });
-        }
-
-        // 3. Number validation
-        const numericPrice = Number(price);
-        if (isNaN(numericPrice) || numericPrice < 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Price must be a valid number greater than or equal to 0."
-            });
-        }
-
-        // 4. Condition validation
-        const allowedConditions = ["New", "Like New", "Good", "Used", "Fair"];
-        if (condition && !allowedConditions.includes(condition)) {
-            return res.status(400).json({
-                success: false,
-                message: `Condition must be one of: ${allowedConditions.join(", ")}.`
-            });
-        }
-
-        // 5. Brand, City, State validation
-        if (brand !== undefined && typeof brand !== "string") {
-            return res.status(400).json({ success: false, message: "Brand must be a text value." });
-        }
-        if (city !== undefined && typeof city !== "string") {
-            return res.status(400).json({ success: false, message: "City must be a text value." });
-        }
-        if (state !== undefined && typeof state !== "string") {
-            return res.status(400).json({ success: false, message: "State must be a text value." });
-        }
-
-        // 6. Boolean check
-        if (isNegotiable !== undefined && typeof isNegotiable !== "boolean") {
-            return res.status(400).json({ success: false, message: "Negotiable status must be true or false." });
-        }
-
-        // 7. Image check
-        if (images !== undefined && (!Array.isArray(images) || !images.every(img => typeof img === "string"))) {
-            return res.status(400).json({ success: false, message: "Images must be an array of base64 image strings." });
-        }
-
-        if (images && images.length > 4) {
-            return res.status(400).json({ success: false, message: "You can only upload up to 4 images per product listing." });
         }
 
         const newProduct = await Product.create({
-            title: title.trim(),
-            description: description.trim(),
-            price: numericPrice,
+            title,
+            description,
+            price,
             category,
             condition: condition || "Used",
-            brand: brand ? brand.trim() : "",
+            brand: brand || "",
             images: images || [],
             image: images && images.length > 0 ? images[0] : "",
             seller: req.user._id,
-            city: city ? city.trim() : (req.user.city || ""),
-            state: state ? state.trim() : (req.user.state || ""),
-            isNegotiable: !!isNegotiable,
+            city: city || req.user.city || "",
+            state: state || req.user.state || "",
+            isNegotiable: isNegotiable || false,
             deliveryType: deliveryType || "Cash on Delivery"
         });
 
