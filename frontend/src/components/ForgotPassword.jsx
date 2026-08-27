@@ -1,21 +1,33 @@
+<<<<<<< Updated upstream
+import { useNavigate } from "react-router-dom";
+import { forgotPassword } from "../APIS/authApi";
+import { useState } from "react";
+=======
 import { useNavigate, Link } from "react-router-dom";
 import { forgotPassword, resetPassword } from "../APIS/authApi";
 import { useState, useEffect } from "react";
 import { useToast } from "../context/ToastContext";
+import AuthModalWrapper from "./AuthModalWrapper";
 import { LockIcon } from "./SvgIcons";
+>>>>>>> Stashed changes
 import "./ForgotPassword.css";
 
 function ForgotPassword() {
   const [userEmail, setUserEmail] = useState("");
+<<<<<<< Updated upstream
+=======
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [step, setStep] = useState(1); // 1: Send OTP, 2: Verify & Reset
+  const [step, setStep] = useState(1);
+>>>>>>> Stashed changes
   const [loading, setLoading] = useState(false);
-  const [resendTimer, setResendTimer] = useState(0);
-  const { addToast } = useToast();
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const navigate = useNavigate();
 
-  // Tick down the resend countdown timer every second
+<<<<<<< Updated upstream
+  // Email validation
+=======
   useEffect(() => {
     let interval = null;
     if (resendTimer > 0) {
@@ -28,12 +40,15 @@ function ForgotPassword() {
     return () => clearInterval(interval);
   }, [resendTimer]);
 
-  // Email validation helper
+>>>>>>> Stashed changes
   const isValidEmail = (email) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
+<<<<<<< Updated upstream
+  const handleSubmit = async (e) => {
+=======
   const handleRequestOtp = async (e) => {
     if (e) e.preventDefault();
     
@@ -51,7 +66,7 @@ function ForgotPassword() {
       const res = await forgotPassword(userEmail.trim());
       addToast(res.message || "OTP code sent to your email successfully.", "success");
       setStep(2);
-      setResendTimer(60); // Start 60-second countdown lockout
+      setResendTimer(60);
     } catch (err) {
       const errorMessage =
         err.response?.data?.message ||
@@ -65,140 +80,216 @@ function ForgotPassword() {
   };
 
   const handleResetPasswordSubmit = async (e) => {
+>>>>>>> Stashed changes
     e.preventDefault();
-    if (!otp.trim()) {
-      addToast("Please enter the 6-digit verification code.", "error");
+    setError("");
+    setSuccess("");
+
+    // Validation
+    if (!userEmail.trim()) {
+      setError("Please enter your email address");
       return;
     }
-    if (otp.trim().length !== 6) {
-      addToast("OTP code must be exactly 6 digits.", "error");
-      return;
-    }
-    if (!newPassword.trim()) {
-      addToast("Please enter a new password.", "error");
-      return;
-    }
-    if (newPassword.trim().length < 6) {
-      addToast("Password must be at least 6 characters.", "error");
+
+    if (!isValidEmail(userEmail)) {
+      setError("Please enter a valid email address");
       return;
     }
 
     setLoading(true);
+
     try {
+<<<<<<< Updated upstream
+      const res = await forgotPassword(userEmail);
+
+      setSuccess(res.message || "Password reset link sent to your email");
+=======
       const res = await resetPassword(userEmail.trim(), otp.trim(), newPassword.trim());
       addToast(res.message || "Password reset successful! Redirecting to login...", "success");
       
-      // Clear inputs
+>>>>>>> Stashed changes
       setUserEmail("");
-      setOtp("");
-      setNewPassword("");
-      
+
+      // Optional: Redirect after success
       setTimeout(() => {
         navigate("/login");
-      }, 3000);
+      }, 2500);
     } catch (err) {
       const errorMessage =
         err.response?.data?.message ||
+        err.response?.data?.error ||
         err.message ||
-        "Password reset failed. Please check the code and try again.";
-      addToast(errorMessage, "error");
-      console.error(err);
+        "Password reset failed. Please try again.";
+
+      setError(errorMessage);
+      console.log(err);
     } finally {
       setLoading(false);
     }
   };
 
   return (
+<<<<<<< Updated upstream
     <div className="forgot-password-wrapper">
       <div className="forgot-password-container">
-        {/* Icon Header */}
-        <div className="forgot-password-icon">
-          <LockIcon size={48} className="forgot-lock-icon" />
-        </div>
+        {/* Icon */}
+        <div className="forgot-password-icon">🔐</div>
 
-        {/* Dynamic Titles */}
-        <h1 className="forgot-password-title">
-          {step === 1 ? "Forgot Password?" : "Verify Security Code"}
-        </h1>
+        {/* Title */}
+        <h1 className="forgot-password-title">Reset Password</h1>
 
-        {/* Dynamic Descriptive Instructions */}
+        {/* Description */}
         <p className="forgot-password-description">
-          {step === 1
-            ? "Enter your registered email address below. We will send you a 6-digit One-Time Password (OTP) to verify your identity."
-            : `We have sent a 6-digit verification code to ${userEmail}. Please enter the code and choose a new password.`}
+          Enter your email address and we'll send you a link to reset your password.
         </p>
 
-        {step === 1 ? (
-          /* Step 1: Request OTP Form */
-          <form onSubmit={handleRequestOtp} className="forgot-password-form">
-            <div className="form-group">
-              <label htmlFor="fp_email">Email Address</label>
-              <input
-                id="fp_email"
-                type="email"
-                placeholder="e.g., name@example.com"
-                value={userEmail}
-                onChange={(e) => setUserEmail(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
+        {/* Error Message */}
+        {error && <div className="error-message">{error}</div>}
 
-            <button type="submit" className="reset-btn" disabled={loading}>
-              {loading ? "Sending OTP Code..." : "Send Verification OTP"}
-            </button>
-          </form>
-        ) : (
-          /* Step 2: Verify & Reset Password Form */
-          <form onSubmit={handleResetPasswordSubmit} className="forgot-password-form">
-            <div className="form-group">
-              <label htmlFor="fp_otp">6-Digit Verification Code (OTP)</label>
-              <input
-                id="fp_otp"
-                type="text"
-                maxLength="6"
-                placeholder="Enter 6-digit OTP code"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} // Only digits
-                required
-                disabled={loading}
-              />
-            </div>
+        {/* Success Message */}
+        {success && <div className="success-message">{success}</div>}
 
-            <div className="form-group">
-              <label htmlFor="fp_new_password">New Secure Password</label>
-              <input
-                id="fp_new_password"
-                type="password"
-                placeholder="Minimum 6 characters"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="forgot-password-form">
+          {/* Email Field */}
+          <div className="form-group">
+            <label htmlFor="fp_email">Email Address</label>
+            <input
+              id="fp_email"
+              type="email"
+              placeholder="Enter your email address"
+              value={userEmail}
+              onChange={(e) => {
+                setUserEmail(e.target.value);
+                if (error) setError("");
+              }}
+              required
+              disabled={loading}
+            />
+          </div>
 
-            <button type="submit" className="reset-btn" disabled={loading}>
-              {loading ? "Verifying & Resetting..." : "Verify & Reset Password"}
-            </button>
-
-            <button 
-              type="button" 
-              className="resend-otp-btn"
-              onClick={handleRequestOtp}
-              disabled={loading || resendTimer > 0}
-            >
-              {resendTimer > 0 ? `Resend Code in ${resendTimer}s` : "Resend OTP Code"}
-            </button>
-          </form>
-        )}
+          {/* Submit Button */}
+          <button
+            type="submit"
+            className="reset-btn"
+            disabled={loading}
+          >
+            {loading ? "Sending..." : "Reset Password"}
+          </button>
+        </form>
 
         {/* Back to Login Link */}
-        <Link to="/login" className="back-to-login">
+        <a href="/login" className="back-to-login">
           ← Back to Login
-        </Link>
+        </a>
+=======
+    <AuthModalWrapper>
+      <div className="split-forgot-card-inner auth-form-animated">
+        
+        {/* Left Side: Visual Hero Card */}
+        <div className="forgot-hero-panel">
+          <div className="hero-badge-overlay">
+            <span className="hero-brand-v">V</span>
+            <span className="hero-brand-name">VELTRIX</span>
+          </div>
+          <div className="hero-bottom-caption">
+            <h2>Account Security Center</h2>
+            <p>Recover access to your merchant account with 6-digit email OTP verification.</p>
+          </div>
+        </div>
+
+        {/* Right Side: Form Panel */}
+        <div className="forgot-form-panel">
+          
+          {/* Top Bar with Login Link */}
+          <div className="forgot-top-bar">
+            <Link to="/login" className="top-login-back-btn">
+              ← Back to Sign In
+            </Link>
+          </div>
+
+          <div className="forgot-header-content">
+            <div className="lock-icon-wrap">
+              <LockIcon size={32} color="#00a49f" />
+            </div>
+            <h1 className="form-main-title">
+              {step === 1 ? "Reset Password" : "Verify Security OTP"}
+            </h1>
+            <p className="form-sub-title">
+              {step === 1
+                ? "Enter your registered email below to receive a 6-digit reset code."
+                : `We have sent a verification code to ${userEmail}. Enter code & new password.`}
+            </p>
+          </div>
+
+          {step === 1 ? (
+            <form onSubmit={handleRequestOtp} className="modern-forgot-form" noValidate>
+              <div className="form-field-box">
+                <label htmlFor="fp_email">Email Address *</label>
+                <input
+                  id="fp_email"
+                  type="email"
+                  placeholder="e.g. name@example.com"
+                  value={userEmail}
+                  onChange={(e) => setUserEmail(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+              </div>
+
+              <button type="submit" className="forgot-dark-pill-btn" disabled={loading}>
+                {loading ? "Sending OTP..." : "Send Verification Code"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleResetPasswordSubmit} className="modern-forgot-form" noValidate>
+              <div className="form-field-box">
+                <label htmlFor="fp_otp">6-Digit Verification Code (OTP) *</label>
+                <input
+                  id="fp_otp"
+                  type="text"
+                  maxLength="6"
+                  placeholder="Enter 6-digit code"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+                  required
+                  disabled={loading}
+                />
+              </div>
+
+              <div className="form-field-box margin-top-12">
+                <label htmlFor="fp_new_password">New Secure Password *</label>
+                <input
+                  id="fp_new_password"
+                  type="password"
+                  placeholder="Minimum 6 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+              </div>
+
+              <button type="submit" className="forgot-dark-pill-btn" disabled={loading}>
+                {loading ? "Verifying..." : "Verify & Reset Password"}
+              </button>
+
+              <button 
+                type="button" 
+                className="resend-otp-link-btn"
+                onClick={handleRequestOtp}
+                disabled={loading || resendTimer > 0}
+              >
+                {resendTimer > 0 ? `Resend OTP Code in ${resendTimer}s` : "Resend OTP Code"}
+              </button>
+            </form>
+          )}
+
+        </div>
+
+>>>>>>> Stashed changes
       </div>
-    </div>
+    </AuthModalWrapper>
   );
 }
 

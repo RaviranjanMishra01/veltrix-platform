@@ -87,6 +87,13 @@ export const PackageIcon = (props) => (
   </BaseIcon>
 );
 
+export const UserIcon = (props) => (
+  <BaseIcon {...props}>
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </BaseIcon>
+);
+
 export const BellIcon = (props) => (
   <BaseIcon {...props}>
     <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9z" />

@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 .dashboard-container {
   background: var(--bg);
   min-height: 100vh;
@@ -51,7 +52,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 15px rgba(0, 164, 159, 0.25);
+  box-shadow: 0 4px 15px rgba(200, 169, 110, 0.25);
 }
 
 .profile-name {
@@ -146,11 +147,206 @@
   color: #d9383a;
   font-family: 'DM Sans', sans-serif;
   font-size: 0.9rem;
+=======
+/* ==========================================================================
+   DITTO PRECISE INVENTORY MANAGEMENT DASHBOARD STYLESHEET (Dashboard.css)
+   100% Matching Reference Target UI (media_178759702433.png)
+   ========================================================================== */
+
+/* Outer Canvas Root & Theme Variables */
+.ditto-inventory-root {
+  --canvas-bg: #b5d5e2;
+  --card-frame-bg: #edf5f7;
+  --sidebar-bg: #1c4454;
+  --sidebar-text: #ffffff;
+  --sidebar-muted: #9ec2ce;
+  --pill-active-bg: #ffffff;
+  --pill-active-text: #1c4454;
+  --main-text-primary: #1c4454;
+  --main-text-muted: #5e8291;
+  --card-bg: #f6fafb;
+  --card-border: #d2e4e8;
+  --input-bg: #ffffff;
+  --input-border: #bdcad0;
+  --shadow-subtle: 0 8px 30px rgba(28, 68, 84, 0.08);
+
+  min-height: 100vh;
+  padding: 32px 24px 60px;
+  background: var(--canvas-bg);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--main-text-primary);
+  transition: all 0.3s ease;
+}
+
+/* 🌙 Dark Mode Override */
+.ditto-inventory-root.theme-dark {
+  --canvas-bg: #09121f;
+  --card-frame-bg: #0f1c2d;
+  --sidebar-bg: #07101a;
+  --sidebar-text: #f8fafc;
+  --sidebar-muted: #64748b;
+  --pill-active-bg: #00a49f;
+  --pill-active-text: #ffffff;
+  --main-text-primary: #f8fafc;
+  --main-text-muted: #94a3b8;
+  --card-bg: #16263b;
+  --card-border: #1e3550;
+  --input-bg: #0f1c2d;
+  --input-border: #334155;
+  --shadow-subtle: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Main Outer Dashboard Card Frame matching reference image */
+.ditto-dashboard-card-frame {
+  max-width: 1280px;
+  margin: 0 auto;
+  min-height: 820px;
+  background: var(--card-frame-bg);
+  border: 2.5px solid #162c37;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  display: flex;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Left Sidebar Navigation matching reference image
+   -------------------------------------------------------------------------- */
+.ditto-sidebar {
+  flex: 0 0 230px;
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  padding: 32px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ditto-sidebar-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.avatar-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: rgba(255, 255, 255, 0.2);
+  margin-bottom: 10px;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #0f1c2d;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.profile-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.profile-email {
+  font-size: 0.75rem;
+  color: var(--sidebar-muted);
+}
+
+/* Sidebar Nav Pills */
+.ditto-nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.ditto-nav-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  border-radius: 20px;
+  border: none;
+  background: transparent;
+  color: var(--sidebar-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.ditto-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.ditto-nav-pill.active {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-text);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.ditto-pill-badge {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.15);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ditto-pill-badge.info {
+  background: #00a49f;
+  color: #ffffff;
+}
+
+.ditto-sidebar-footer {
+  margin-top: 20px;
+}
+
+.ditto-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 20px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88rem;
+>>>>>>> Stashed changes
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
+<<<<<<< Updated upstream
 .logout-btn:hover {
   background: #d9383a;
   color: #fff;
@@ -182,7 +378,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 80% 20%, rgba(0, 164, 159, 0.25) 0%, transparent 60%);
+  background: radial-gradient(circle at 80% 20%, rgba(200, 169, 110, 0.25) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -481,17 +677,351 @@
   font-size: 0.75rem;
   color: var(--muted);
   max-width: 250px;
+=======
+.ditto-logout-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Main Content Panel matching reference image
+   -------------------------------------------------------------------------- */
+.ditto-main-panel {
+  flex: 1;
+  padding: 28px 36px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Bar Header */
+.ditto-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.welcome-heading h2 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--main-text-primary);
+  margin: 0;
+}
+
+.top-bar-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Capsule Search Bar */
+.ditto-search-capsule {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ditto-search-capsule input {
+  padding: 8px 40px 8px 16px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 20px;
+  background: var(--input-bg);
+  color: var(--main-text-primary);
+  font-size: 0.85rem;
+  outline: none;
+  width: 200px;
+  transition: all 0.2s ease;
+}
+
+.ditto-search-capsule input:focus {
+  border-color: var(--sidebar-bg);
+  width: 240px;
+}
+
+.search-btn-icon {
+  position: absolute;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #d4e4e8;
+  color: var(--main-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Theme Switch Pill */
+.ditto-theme-switch-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  cursor: pointer;
+}
+
+.switch-icon {
+  font-size: 0.9rem;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
+
+.switch-icon.active {
+  opacity: 1;
+}
+
+.ditto-bell-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--input-border);
+  background: var(--input-bg);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Overview Section Header */
+.ditto-overview-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--main-text-primary);
+  margin-bottom: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   4 Overview Metric Cards matching reference image
+   -------------------------------------------------------------------------- */
+.ditto-4cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.ditto-metric-card {
+  position: relative;
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.2s ease;
+}
+
+.ditto-metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-subtle);
+}
+
+.card-icon-square {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-green { background: #d8f2ec; color: #156050; }
+.icon-teal { background: #d6eef5; color: #1c4454; }
+.icon-peach { background: #faebd7; color: #d97736; }
+
+.ditto-metric-card.card-peach {
+  background: #faf3ea;
+  border-color: #ebdaca;
+}
+
+.card-data {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-number {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--main-text-primary);
+  line-height: 1.2;
+}
+
+.card-label {
+  font-size: 0.78rem;
+  color: var(--main-text-muted);
+  font-weight: 600;
+}
+
+.info-badge-i {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ecd5bc;
+  color: #5a4531;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   3 Analytics Widgets Grid matching reference image
+   -------------------------------------------------------------------------- */
+.ditto-3widgets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1.5fr;
+  gap: 14px;
+}
+
+.ditto-widget-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--main-text-primary);
+}
+
+.widget-head .dots {
+  color: var(--main-text-muted);
+  cursor: pointer;
+}
+
+/* Widget 1: Users Stat */
+.users-stat-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+}
+
+.user-icon-bg {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #d6eef5;
+  color: #1c4454;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.users-count-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.count-big {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--main-text-primary);
+}
+
+.count-sub {
+  font-size: 0.78rem;
+  color: var(--main-text-muted);
+  font-weight: 600;
+}
+
+/* Widget 2: Donut Chart */
+.donut-body-flex {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.donut-svg-holder {
+  position: relative;
+  width: 100px;
+  height: 100px;
+}
+
+.donut-center-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--main-text-primary);
+}
+
+.donut-legends {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.leg-sq {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.sq-light { background: #b0cbcf; }
+.sq-dark { background: #1e4656; }
+
+.leg-label { color: var(--main-text-muted); }
+.leg-val { font-weight: 700; color: var(--main-text-primary); margin-left: 4px; }
+
+/* Widget 3: Top Stores Progress Bars */
+.stores-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.store-bar-item {
+  display: grid;
+  grid-template-columns: 100px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+
+.st-name {
+  color: var(--main-text-muted);
+>>>>>>> Stashed changes
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+<<<<<<< Updated upstream
 .category-tag {
   font-size: 0.725rem;
   font-weight: 600;
   color: var(--accent-dark);
-  background: rgba(0, 164, 159, 0.1);
-  border: 1px solid rgba(0, 164, 159, 0.2);
+  background: rgba(200, 169, 110, 0.1);
+  border: 1px solid rgba(200, 169, 110, 0.2);
   padding: 3px 10px;
   border-radius: 100px;
   text-transform: capitalize;
@@ -576,8 +1106,8 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent-dark);
-  background: rgba(0, 164, 159, 0.12);
-  border: 1px solid rgba(0, 164, 159, 0.35);
+  background: rgba(200, 169, 110, 0.12);
+  border: 1px solid rgba(200, 169, 110, 0.35);
   padding: 4px 10px;
   border-radius: 100px;
 }
@@ -961,10 +1491,6 @@
   border-radius: var(--radius);
   background: var(--card-bg);
   color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
 }
 
 .dashboard-empty-state .icon {
@@ -1037,8 +1563,8 @@
 
 /* Escrow Alert Notification Banner */
 .escrow-alert-banner {
-  background: rgba(0, 164, 159, 0.08);
-  border: 1px solid rgba(0, 164, 159, 0.25);
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.25);
   border-radius: 12px;
   padding: 16px 20px;
   display: flex;
@@ -1049,9 +1575,9 @@
   animation: fadeUp 0.3s ease both;
 }
 
-.escrow-alert-banner .alert-icon-svg {
+.escrow-alert-banner .alert-icon {
+  font-size: 20px;
   flex-shrink: 0;
-  color: var(--accent);
 }
 
 .escrow-alert-banner .alert-body {
@@ -1080,14 +1606,14 @@
 
 /* Escrow Balance KPI card */
 .kpi-card.escrow-kpi {
-  border-color: rgba(0, 164, 159, 0.25);
-  background: rgba(0, 164, 159, 0.03);
+  border-color: rgba(200, 169, 110, 0.25);
+  background: rgba(200, 169, 110, 0.03);
 }
 
 .status-indicator-badge.escrow {
   color: #9c7d48;
-  background: rgba(0, 164, 159, 0.08);
-  border: 1px solid rgba(0, 164, 159, 0.25);
+  background: rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.25);
 }
 
 /* Table Order Info Cell */
@@ -1195,7 +1721,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid var(--accent);
-  box-shadow: 0 4px 15px rgba(0, 164, 159, 0.25);
+  box-shadow: 0 4px 15px rgba(200, 169, 110, 0.25);
 }
 
 .avatar-edit-section {
@@ -1215,7 +1741,7 @@
   border-radius: 50%;
   overflow: hidden;
   border: 2px solid var(--accent);
-  box-shadow: 0 4px 12px rgba(0, 164, 159, 0.15);
+  box-shadow: 0 4px 12px rgba(200, 169, 110, 0.15);
   flex-shrink: 0;
 }
 
@@ -1232,10 +1758,7 @@
 }
 
 .avatar-file-input-wrapper .file-input-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  display: inline-block;
   padding: 8px 16px;
   border-radius: 8px;
   border: 1px solid var(--soft);
@@ -1299,7 +1822,7 @@
   background: #fff;
   border-color: var(--accent-dark);
   color: var(--ink);
-  box-shadow: 0 4px 12px rgba(0, 164, 159, 0.1);
+  box-shadow: 0 4px 12px rgba(200, 169, 110, 0.1);
 }
 
 .detect-location-btn:active {
@@ -1323,63 +1846,229 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-/* Redesigned Premium visual features */
-.kpi-header-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-}
-
-.kpi-card {
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 12px !important;
-  position: relative;
+=======
+.st-bar-track {
+  height: 8px;
+  background: #dce7eb;
+  border-radius: 4px;
   overflow: hidden;
 }
 
-.kpi-sparkline {
-  width: 100%;
-  height: 20px;
-  margin-top: 8px;
-  opacity: 0.75;
-}
-
-.sparkline-svg {
-  width: 100%;
+.st-bar-fill {
   height: 100%;
-  overflow: visible;
+  background: #1e4656;
+  border-radius: 4px;
 }
 
-.table-icon-wrap {
-  width: 44px;
-  height: 44px;
+.st-val {
+  font-weight: 700;
+  color: var(--main-text-primary);
+  text-align: right;
+}
+
+/* Expense vs Profit Line Chart Widget */
+.widget-chart-full {
+  position: relative;
+}
+
+.timeframe-lbl {
+  font-size: 0.78rem;
+  color: var(--main-text-muted);
+}
+
+.expense-profit-chart-area {
+  position: relative;
+  margin-top: 10px;
+}
+
+.chart-badge {
+  position: absolute;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #ffffff;
+  z-index: 10;
+}
+
+.badge-expense {
+  top: 30px;
+  left: 58%;
+  background: #d97736;
+}
+
+.badge-profit {
+  top: 8px;
+  right: 15%;
+  background: #156050;
+}
+
+.dual-curve-svg {
+  width: 100%;
+  height: 130px;
+}
+
+.chart-x-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--main-text-muted);
+  padding: 4px 10px 0;
+}
+
+/* --------------------------------------------------------------------------
+   Table & Utility Styles
+   -------------------------------------------------------------------------- */
+.pane-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ditto-action-btn {
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: none;
+  background: var(--sidebar-bg);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.ditto-action-btn.sm {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+}
+
+.ditto-table-wrapper {
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.ditto-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.ditto-table th {
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.03);
+  font-size: 0.8rem;
+  color: var(--main-text-muted);
+}
+
+.ditto-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 0.88rem;
+}
+
+.t-product-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.t-thumb {
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
-  background: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--soft);
-  color: var(--muted);
-  flex-shrink: 0;
+  object-fit: cover;
 }
 
-.empty-state-svg-wrap {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  border: 1px solid var(--soft);
-  margin: 0 auto 16px;
+.t-tag {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: #d6eef5;
+  color: #1c4454;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
-.spin-icon {
-  animation: spin 1.2s linear infinite;
-}
+.t-del-btn {
+  background: #fef2f2;
+  color: #ef4444;
+  border: 1px solid #fee2e2;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ditto-settings-form input,
+.ditto-select,
+.form-group-box textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--main-text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.form-group-box label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--main-text-muted);
+  margin-bottom: 4px;
+  display: block;
+}
+
+.grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+.shipping-subbox {
+  background: rgba(0, 0, 0, 0.02);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+}
+
+.subbox-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gps-btn {
+  background: none;
+  border: none;
+  color: #1c4454;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.margin-top-8 { margin-top: 8px; }
+.margin-top-10 { margin-top: 10px; }
+.margin-top-12 { margin-top: 12px; }
+.margin-top-16 { margin-top: 16px; }
+.margin-top-20 { margin-top: 20px; }
+
+.animate-fade {
+  animation: fadeIn 0.3s ease both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 1050px) {
+  .ditto-4cards-grid { grid-template-columns: repeat(2, 1fr); }
+  .ditto-3widgets-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .ditto-dashboard-card-frame { flex-direction: column; }
+  .ditto-sidebar { flex: none; width: 100%; }
+  .ditto-4cards-grid { grid-template-columns: 1fr; }
+>>>>>>> Stashed changes
+}

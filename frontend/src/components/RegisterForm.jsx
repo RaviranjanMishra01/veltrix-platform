@@ -1,33 +1,41 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../APIS/authApi";
+<<<<<<< Updated upstream
+=======
+import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import AuthModalWrapper from "./AuthModalWrapper";
+>>>>>>> Stashed changes
 import "./RegisterForm.css";
-import { HourglassIcon, MapPinIcon } from "./SvgIcons";
 
-const CURRENCIES = ["INR (₹)", "USD ($)", "EUR (€)", "GBP (£)"];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
 
 function Register() {
   const navigate = useNavigate();
-  const { addToast } = useToast();
+<<<<<<< Updated upstream
   const [detecting, setDetecting] = useState(false);
+=======
+  const { login } = useAuth();
+  const { addToast } = useToast();
+  
+  const [loading, setLoading] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
+
+>>>>>>> Stashed changes
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    password: "",
     phone: "",
-    businessName: "",
-    shippingAddress: "",
-    city: "",
-    state: "",
-    zipCode: "",
-    country: "",
-    currency: CURRENCIES[0],
+    password: "",
+    confirmPassword: "",
   });
 
+<<<<<<< Updated upstream
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      addToast("Geolocation is not supported by your browser.", "error");
+      alert("Geolocation is not supported by your browser.");
       return;
     }
 
@@ -68,57 +76,162 @@ function Register() {
               country: countryVal,
             }));
           } else {
-            addToast("Unable to retrieve address from coordinates.", "error");
+            alert("Unable to retrieve address from coordinates.");
           }
         } catch (err) {
           console.error("Reverse geocoding error:", err);
-          addToast("Failed to retrieve location address details.", "error");
+          alert("Failed to retrieve location address details.");
         } finally {
           setDetecting(false);
         }
       },
       (error) => {
         console.error("Geolocation error:", error);
-        addToast("Location access denied or unavailable.", "error");
+        alert("Location access denied or unavailable.");
         setDetecting(false);
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
   };
+=======
+  const [fieldErrors, setFieldErrors] = useState({});
+>>>>>>> Stashed changes
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+
+    if (!formData.name.trim()) {
+      errors.name = "Full Name is required.";
+    } else if (formData.name.trim().length < 2) {
+      errors.name = "Full Name must be at least 2 characters.";
+    }
+
+    if (!formData.email.trim()) {
+      errors.email = "Email is required.";
+    } else if (!EMAIL_REGEX.test(formData.email.trim())) {
+      errors.email = "Please enter a valid email address.";
+    }
+
+    const cleanPhone = formData.phone.trim().replace(/[\s-]/g, "");
+    if (!cleanPhone) {
+      errors.phone = "Mobile Number is required.";
+    } else if (!PHONE_REGEX.test(cleanPhone)) {
+      errors.phone = "Enter a valid 10-15 digit mobile number.";
+    }
+
+    if (!formData.password) {
+      errors.password = "Password is required.";
+    } else if (formData.password.length < 6) {
+      errors.password = "Password must be at least 6 characters.";
+    }
+
+    if (!formData.confirmPassword) {
+      errors.confirmPassword = "Please confirm your password.";
+    } else if (formData.password !== formData.confirmPassword) {
+      errors.confirmPassword = "Passwords do not match.";
+    }
+
+    if (!agreeTerms) {
+      errors.agreeTerms = "You must agree to the Terms & Privacy Policy.";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!validateForm()) {
+      addToast("Please fill in all required fields correctly.", "error");
+      return;
+    }
+
     try {
+<<<<<<< Updated upstream
       const res = await registerUser(formData);
       console.log(res);
-      addToast("User Registered Successfully. Redirecting to login...", "success");
+      alert("User Registered Successfully. Redirecting to login...");
       navigate("/login");
     } catch (err) {
       console.log(err.response?.data || err.message);
-      addToast("Registration Failed: " + (err.response?.data?.message || err.message), "error");
+      alert("Registration Failed: " + (err.response?.data?.message || err.message));
+=======
+      setLoading(true);
+
+      const payload = {
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        phone: formData.phone.trim(),
+        password: formData.password,
+      };
+
+      const res = await registerUser(payload);
+      
+      if (res.data) {
+        login(res.data);
+      }
+
+      addToast(res.message || "Account created successfully! Welcome to Veltrix.", "success");
+      navigate("/");
+    } catch (err) {
+      const errMsg = err.response?.data?.message || err.message || "Registration failed. Please try again.";
+      addToast(errMsg, "error");
+    } finally {
+      setLoading(false);
+>>>>>>> Stashed changes
     }
   };
 
   return (
-    <div className="register-page-wrapper">
-      <div className="register-card">
-        <h2 className="register-title">Create Veltrix Account</h2>
-        <p className="register-subtitle">Join the premium merchant marketplace</p>
+    <AuthModalWrapper>
+      <div className="split-register-card-inner auth-form-animated">
+        
+        {/* Left Side: Visual Hero Card */}
+        <div className="register-hero-panel">
+          <div className="hero-badge-overlay">
+            <span className="hero-brand-v">V</span>
+            <span className="hero-brand-name">VELTRIX</span>
+          </div>
+          <div className="hero-bottom-caption">
+            <h2>Join Veltrix Platform</h2>
+            <p>Buy, sell, and manage verified classified listings in your city.</p>
+          </div>
+        </div>
 
-        <form onSubmit={handleSubmit} className="register-form">
+        {/* Right Side: Form Panel */}
+        <div className="register-form-panel">
           
-          <h3 className="register-section-title">Credentials</h3>
-          <div className="form-grid-two">
-            <div className="form-input-group">
-              <label htmlFor="r_name">Full Name</label>
+          {/* Top Bar with Sign In Link */}
+          <div className="register-top-bar">
+            <span className="already-text">Already have an account?</span>
+            <Link to="/login" className="top-signin-btn">
+              Sign In
+            </Link>
+          </div>
+
+          <div className="register-header-content">
+            <h1 className="form-main-title">Create Account</h1>
+            <p className="form-sub-title">Enter your details below to get started</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="modern-reg-form" noValidate>
+            
+            {/* Full Name */}
+            <div className={`form-field-box ${fieldErrors.name ? "error-state" : ""}`}>
+              <label htmlFor="r_name">Full Name *</label>
               <input
                 id="r_name"
                 type="text"
@@ -128,10 +241,12 @@ function Register() {
                 onChange={handleChange}
                 required
               />
+              {fieldErrors.name && <span className="field-error-text">{fieldErrors.name}</span>}
             </div>
 
-            <div className="form-input-group">
-              <label htmlFor="r_email">Email Address</label>
+            {/* Email */}
+            <div className={`form-field-box ${fieldErrors.email ? "error-state" : ""}`}>
+              <label htmlFor="r_email">Email *</label>
               <input
                 id="r_email"
                 type="email"
@@ -141,32 +256,22 @@ function Register() {
                 onChange={handleChange}
                 required
               />
+              {fieldErrors.email && <span className="field-error-text">{fieldErrors.email}</span>}
             </div>
 
-            <div className="form-input-group">
-              <label htmlFor="r_password">Password</label>
-              <input
-                id="r_password"
-                type="password"
-                name="password"
-                placeholder="Create password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div className="form-input-group">
-              <label htmlFor="r_phone">Phone Number</label>
+            {/* Mobile Number */}
+            <div className={`form-field-box ${fieldErrors.phone ? "error-state" : ""}`}>
+              <label htmlFor="r_phone">Mobile Number *</label>
               <input
                 id="r_phone"
                 type="tel"
                 name="phone"
-                placeholder="Enter phone number"
+                placeholder="Enter mobile number"
                 value={formData.phone}
                 onChange={handleChange}
                 required
               />
+<<<<<<< Updated upstream
             </div>
           </div>
 
@@ -178,15 +283,7 @@ function Register() {
             className="detect-location-btn animate-pulse"
             disabled={detecting}
           >
-            {detecting ? (
-              <>
-                <HourglassIcon size={16} className="spin-icon" style={{ marginRight: "6px" }} /> Auto-Detecting Location...
-              </>
-            ) : (
-              <>
-                <MapPinIcon size={16} style={{ marginRight: "6px" }} /> Auto-Detect Current Location
-              </>
-            )}
+            {detecting ? "⏳ Auto-Detecting Location..." : "📍 Auto-Detect Current Location"}
           </button>
           
           <div className="form-grid-two">
@@ -201,105 +298,82 @@ function Register() {
                 onChange={handleChange}
                 required
               />
+=======
+              {fieldErrors.phone && <span className="field-error-text">{fieldErrors.phone}</span>}
+>>>>>>> Stashed changes
             </div>
 
-            <div className="form-input-group">
-              <label htmlFor="r_currency">Preferred Currency</label>
-              <select
-                id="r_currency"
-                name="currency"
-                value={formData.currency}
-                onChange={handleChange}
-                className="register-select"
-                required
-              >
-                {CURRENCIES.map(curr => (
-                  <option key={curr} value={curr}>{curr}</option>
-                ))}
-              </select>
-            </div>
-          </div>
+            <div className="input-grid-row">
+              {/* Password */}
+              <div className={`form-field-box ${fieldErrors.password ? "error-state" : ""}`}>
+                <label htmlFor="r_password">Password *</label>
+                <input
+                  id="r_password"
+                  type="password"
+                  name="password"
+                  placeholder="Create password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
+                {fieldErrors.password && <span className="field-error-text">{fieldErrors.password}</span>}
+              </div>
 
-          <div className="form-input-group margin-top-10">
-            <label htmlFor="r_address">Street Address</label>
-            <input
-              id="r_address"
-              type="text"
-              name="shippingAddress"
-              placeholder="Enter shipping street address"
-              value={formData.shippingAddress}
-              onChange={handleChange}
-              required
-            />
-          </div>
-
-          <div className="form-grid-three margin-top-10">
-            <div className="form-input-group">
-              <label htmlFor="r_city">City</label>
-              <input
-                id="r_city"
-                type="text"
-                name="city"
-                placeholder="City"
-                value={formData.city}
-                onChange={handleChange}
-                required
-              />
+              {/* Confirm Password */}
+              <div className={`form-field-box ${fieldErrors.confirmPassword ? "error-state" : ""}`}>
+                <label htmlFor="r_confirmPassword">Confirm Password *</label>
+                <input
+                  id="r_confirmPassword"
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="Confirm password"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                />
+                {fieldErrors.confirmPassword && (
+                  <span className="field-error-text">{fieldErrors.confirmPassword}</span>
+                )}
+              </div>
             </div>
 
-            <div className="form-input-group">
-              <label htmlFor="r_state">State / Region</label>
-              <input
-                id="r_state"
-                type="text"
-                name="state"
-                placeholder="State"
-                value={formData.state}
-                onChange={handleChange}
-                required
-              />
+            {/* Terms Agreement Checkbox */}
+            <div className="terms-checkbox-row">
+              <label className="terms-label">
+                <input
+                  type="checkbox"
+                  checked={agreeTerms}
+                  onChange={(e) => {
+                    setAgreeTerms(e.target.checked);
+                    if (fieldErrors.agreeTerms) {
+                      setFieldErrors((prev) => ({ ...prev, agreeTerms: "" }));
+                    }
+                  }}
+                />
+                <span>
+                  I agree to <Link to="/terms" className="terms-link">Terms</Link> & <Link to="/privacy" className="terms-link">Privacy Policy</Link>
+                </span>
+              </label>
+              {fieldErrors.agreeTerms && (
+                <span className="field-error-text block-error">{fieldErrors.agreeTerms}</span>
+              )}
             </div>
 
-            <div className="form-input-group">
-              <label htmlFor="r_zip">Zip / Postal Code</label>
-              <input
-                id="r_zip"
-                type="text"
-                name="zipCode"
-                placeholder="Zip"
-                value={formData.zipCode}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
+            {/* Create Account Action Pill Button */}
+            <button
+              type="submit"
+              className="signup-dark-pill-btn"
+              disabled={loading}
+            >
+              {loading ? "Creating Account..." : "Create Account"}
+            </button>
 
-          <div className="form-input-group margin-top-10">
-            <label htmlFor="r_country">Country</label>
-            <input
-              id="r_country"
-              type="text"
-              name="country"
-              placeholder="Country"
-              value={formData.country}
-              onChange={handleChange}
-              required
-            />
-          </div>
+          </form>
 
-          <button type="submit" className="register-submit-btn">
-            Create Account
-          </button>
+        </div>
 
-          <p className="login-link-text">
-            Already have an account?
-            <Link to="/login" className="login-link">
-              Login
-            </Link>
-          </p>
-        </form>
       </div>
-    </div>
+    </AuthModalWrapper>
   );
 }
 

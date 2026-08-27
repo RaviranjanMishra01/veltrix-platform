@@ -61,7 +61,7 @@
 .form-group textarea:focus {
   border-color: var(--accent);
   background: var(--card-bg);
-  box-shadow: 0 0 0 4px rgba(0, 164, 159, 0.15);
+  box-shadow: 0 0 0 4px rgba(200, 169, 110, 0.15);
 }
 
 .upload-form button {
@@ -123,7 +123,7 @@
 .upload-select:focus {
   border-color: var(--accent);
   background: var(--card-bg);
-  box-shadow: 0 0 0 4px rgba(0, 164, 159, 0.15);
+  box-shadow: 0 0 0 4px rgba(200, 169, 110, 0.15);
 }
 
 .checkbox-group {
@@ -192,7 +192,7 @@
 .file-input-btn:hover {
   border-color: var(--accent);
   background: var(--card-bg);
-  box-shadow: 0 4px 10px rgba(0, 164, 159, 0.1);
+  box-shadow: 0 4px 10px rgba(200, 169, 110, 0.1);
   transform: translateY(-1px);
 }
 
@@ -278,7 +278,7 @@
   background: #fff;
   border-color: var(--accent-dark);
   color: var(--ink);
-  box-shadow: 0 4px 12px rgba(0, 164, 159, 0.1);
+  box-shadow: 0 4px 12px rgba(200, 169, 110, 0.1);
 }
 
 .detect-location-btn:active {
@@ -293,4 +293,99 @@
 
 .location-detect-row {
   margin-bottom: 12px;
+}
+
+/* Upload Modal Backdrop Overlay & Container */
+.upload-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: fadeInUploadBackdrop 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeInUploadBackdrop {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(10px);
+  }
+}
+
+.upload-modal-container {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh;
+  background: var(--card-bg, #ffffff);
+  border-radius: 20px;
+  overflow-y: auto;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  animation: popInUploadModal 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  padding: 10px;
+}
+
+@keyframes popInUploadModal {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.upload-modal-close-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 100;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.upload-modal-close-btn:hover {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  transform: rotate(90deg) scale(1.08);
+}
+
+.upload-modal-close-btn:active {
+  transform: scale(0.92);
+}
+
+@media (max-width: 600px) {
+  .upload-modal-backdrop {
+    padding: 12px;
+  }
+  .upload-modal-close-btn {
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+  }
 }

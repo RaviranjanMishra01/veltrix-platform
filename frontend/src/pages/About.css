@@ -16,7 +16,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0, 164, 159, 0.15) 0%, transparent 70%);
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200, 169, 110, 0.15) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -27,8 +27,8 @@
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent-dark);
-  background: rgba(0, 164, 159, 0.12);
-  border: 1px solid rgba(0, 164, 159, 0.35);
+  background: rgba(200, 169, 110, 0.12);
+  border: 1px solid rgba(200, 169, 110, 0.35);
   padding: 6px 14px;
   border-radius: 100px;
   margin-bottom: 20px;
@@ -121,7 +121,7 @@
 }
 
 .philosophy-visual {
-  background: linear-gradient(135deg, var(--soft) 0%, rgba(0, 164, 159, 0.15) 100%);
+  background: linear-gradient(135deg, var(--soft) 0%, rgba(200, 169, 110, 0.15) 100%);
   border-radius: var(--radius);
   border: 1px solid var(--soft);
   display: flex;

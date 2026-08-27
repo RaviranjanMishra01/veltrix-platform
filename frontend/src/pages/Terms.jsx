@@ -17,7 +17,7 @@ export default function Terms() {
 
         <h2>2. Listing Guidelines</h2>
         <p>
-          Merchants list supplements under their designated category icons. All listing descriptions, ingredient contents, and prices (natively represented in INR or formatted currencies) must be accurate and truthful.
+          Merchants list supplements under their designated category emojis. All listing descriptions, ingredient contents, and prices (natively represented in INR or formatted currencies) must be accurate and truthful.
         </p>
 
         <h2>3. Transaction & Billing Terms</h2>

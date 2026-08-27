@@ -3,9 +3,14 @@ import axios from "axios";
 /*
   Central Axios Instance
 */
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const API = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
+<<<<<<< Updated upstream
+    baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+=======
+    baseURL: API_BASE_URL,
+>>>>>>> Stashed changes
     withCredentials: true,
 });
 
@@ -50,20 +55,6 @@ export const forgotPassword = async (
         "/api/auth/forgot-password",
         {
             email,
-        }
-    );
-
-    return res.data;
-};
-
-// Reset Password
-export const resetPassword = async (email, otp, newPassword) => {
-    const res = await API.post(
-        "/api/auth/reset-password",
-        {
-            email,
-            otp,
-            newPassword
         }
     );
 

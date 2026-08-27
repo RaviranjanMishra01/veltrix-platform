@@ -1,23 +1,15 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
 
 :root {
-    --primary: #002f34;          /* Dark Slate-Teal */
-    --primary-light: #004f56;
-    --accent: #00a49f;           /* Teal */
-    --accent-dark: #007a76;      /* Dark Teal Accent */
-    --accent-cyan: #23e5db;      /* Electric Cyan */
-    --accent-yellow: #ffce32;    /* Highlight Yellow */
-    --bg: #f2f4f5;               /* Clean background gray */
-    --ink: #002f34;              /* Dark text */
-    --soft: #e9ecef;             /* Subtle borders/dividers */
-    --muted: #5f738c;            /* Gray-blue muted text */
+    --bg: #f7f4ef;
+    --ink: #1a1a18;
+    --soft: #e8e3da;
+    --accent: #c8a96e;
+    --accent-dark: #9c7d48;
+    --muted: #7a7670;
     --card-bg: #ffffff;
-    --radius: 8px;               /* Crisp classified cards border radius */
-    --radius-lg: 12px;
-    --max-width: 1280px;         /* Standard content page max-width */
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
-    --shadow-md: 0 4px 12px rgba(0, 47, 52, 0.06);
-    --shadow-lg: 0 8px 24px rgba(0, 47, 52, 0.1);
+    --radius: 16px;
+    --max-width: 1200px;
 }
 
 * {
@@ -26,15 +18,10 @@
     padding: 0;
 }
 
-html, body {
-    max-width: 100%;
-    overflow-x: hidden;
-}
-
 body {
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Inter', 'DM Sans', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
 }
@@ -48,29 +35,4 @@ body {
 
 .main-content {
     flex: 1;
-}
-
-/* Common Loader Styles */
-.loading-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 50vh;
-  gap: 16px;
-  color: var(--muted);
-}
-
-.loader {
-  border: 3px solid var(--soft);
-  border-top: 3px solid var(--accent);
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
 }

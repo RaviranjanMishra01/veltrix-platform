@@ -1,6 +1,5 @@
 import { useState } from "react";
 import "./Contact.css";
-import { EnvelopeIcon, MapPinIcon, ClockIcon } from "../components/SvgIcons";
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
@@ -34,9 +33,7 @@ export default function Contact() {
         {/* Left Side: Contact Information Cards */}
         <section className="contact-info-panel">
           <div className="info-card">
-            <span className="info-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent)" }}>
-              <EnvelopeIcon size={24} />
-            </span>
+            <span className="info-icon">✉</span>
             <div className="info-text">
               <h3>Direct Correspondence</h3>
               <p>support@veltrixplatform.com</p>
@@ -45,9 +42,7 @@ export default function Contact() {
           </div>
 
           <div className="info-card">
-            <span className="info-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent)" }}>
-              <MapPinIcon size={24} />
-            </span>
+            <span className="info-icon">📍</span>
             <div className="info-text">
               <h3>Enterprise Headquarters</h3>
               <p>Veltrix Core Laboratory Complex</p>
@@ -57,9 +52,7 @@ export default function Contact() {
           </div>
 
           <div className="info-card">
-            <span className="info-icon" style={{ display: "flex", alignItems: "center", justifyContent: "center", color: "var(--accent)" }}>
-              <ClockIcon size={24} />
-            </span>
+            <span className="info-icon">🕒</span>
             <div className="info-text">
               <h3>Operating Schedule</h3>
               <p>Monday – Friday: 9:00 AM – 6:00 PM PST</p>
