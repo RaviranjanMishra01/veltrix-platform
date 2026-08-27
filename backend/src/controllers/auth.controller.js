@@ -6,12 +6,40 @@ export const register = async (req, res) => {
   try {
     const user = await registerUser(req.body);
     console.log("User Registered:", user);
+
+    // Auto-login upon registration: issue JWT token
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
+
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+
     res.status(201).json({
       success: true,
-      data: user,
+      message: "Account created successfully!",
+      data: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        avatar: user.avatar,
+      },
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    const isDuplicate = err.code === 11000 || err.message?.includes("E11000");
+    const msg = isDuplicate
+      ? "An account with this email address already exists."
+      : err.message || "Registration failed.";
+
+    res.status(400).json({
+      success: false,
+      message: msg,
+    });
   }
 };
 

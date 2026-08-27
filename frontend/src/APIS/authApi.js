@@ -3,9 +3,14 @@ import axios from "axios";
 /*
   Central Axios Instance
 */
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const API = axios.create({
+<<<<<<< Updated upstream
     baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+=======
+    baseURL: API_BASE_URL,
+>>>>>>> Stashed changes
     withCredentials: true,
 });
 
